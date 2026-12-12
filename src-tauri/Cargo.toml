@@ -1,12 +1,12 @@
 [package]
-name = "aeris"
+name = "aeris-bot"
 version = "0.6.0"
 description = "A private team of AI teammates"
 authors = ["Rohan"]
 edition = "2021"
 
 [lib]
-name = "aeris_local_lib"
+name = "aeris_bot_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

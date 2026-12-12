@@ -1,3 +1,3 @@
 fn main() {
-    aeris_local_lib::run();
+    aeris_bot_lib::run();
 }
