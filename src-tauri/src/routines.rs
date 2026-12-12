@@ -248,7 +248,7 @@ async fn run(app: &AppHandle, routine: &Routine) -> Result<String, String> {
     let database = app.state::<DatabaseState>();
     let saved = settings::load(&database);
     // Each routine keeps one thread; make it on the first run, or again if
-    // Rohan deleted it.
+    // the user deleted it.
     let chat_id = {
         let connection = database.0.lock().map_err(|_| "Could not lock the database")?;
         let existing = routine.chat_id.clone().filter(|chat_id| {

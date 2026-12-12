@@ -46,6 +46,15 @@ export function installDevMock() {
   const plugins: Array<Record<string, any>> = [
     { id: "plugin-1", name: "notes", kind: "command", target: "npx -y notes-server ~/Notes", secrets: "", access: "ask", createdAt: now },
   ];
+  const google = { connected: false, email: "", clientId: "", hasSecret: false };
+  const microsoft = { connected: false, email: "", clientId: "" };
+  const connectors: Array<Record<string, any>> = [
+    { id: "github", name: "GitHub", about: "Repositories, issues, pull requests and code.", note: "Create a fine-grained personal access token on GitHub, limited to the repositories and permissions you want teammates to have, and paste it here.", signIn: "token", tokenPage: "https://github.com", connected: false, access: "ask" },
+    { id: "canva", name: "Canva", about: "Find, create and export designs and presentations.", note: "", signIn: "browser", tokenPage: "", connected: false, access: "ask" },
+    { id: "vercel", name: "Vercel", about: "Projects, deployments, logs and Vercel's documentation.", note: "", signIn: "browser", tokenPage: "", connected: false, access: "ask" },
+    { id: "spglobal", name: "S&P Global", about: "Company financials, market data and earnings transcripts.", note: "Needs a paid S&P Global (Kensho) data subscription. Without one the sign-in will not go through.", signIn: "browser", tokenPage: "", connected: false, access: "ask" },
+  ];
+  const listConnectors = () => connectors.map((connector) => ({ ...connector }));
   const waiting = new Map<string, (allow: boolean) => void>();
   mockIPC(async (command, payload) => {
     const args = (payload ?? {}) as Record<string, any>;
@@ -77,6 +86,25 @@ export function installDevMock() {
       case "delete_routine": routines.splice(routines.findIndex((item) => item.id === args.routineId), 1); return null;
       case "run_routine_now": { const routine = routines.find((item) => item.id === args.routineId); if (routine) { routine.lastStatus = "Done"; routine.lastRun = Date.now(); routine.chatId = "chat-2"; } return null; }
       case "sync_settings": return null;
+      case "default_user_name": return "Rohan";
+      case "google_status": return { ...google };
+      case "open_google_setup": return null;
+      case "google_connect": {
+        await wait(1500);
+        if (!String(args.clientId).endsWith(".apps.googleusercontent.com")) throw "The client ID should end with .apps.googleusercontent.com.";
+        Object.assign(google, { connected: true, email: "you@gmail.com", clientId: args.clientId, hasSecret: true });
+        return { ...google };
+      }
+      case "microsoft_status": return { ...microsoft };
+      case "open_microsoft_setup": case "open_connector_token_page": return null;
+      case "microsoft_connect": await wait(1500); Object.assign(microsoft, { connected: true, email: "you@outlook.com", clientId: args.clientId }); return { ...microsoft };
+      case "microsoft_disconnect": Object.assign(microsoft, { connected: false, email: "" }); return { ...microsoft };
+      case "list_connectors": return listConnectors();
+      case "connect_connector": { await wait(1500); connectors.find((item) => item.id === args.connectorId)!.connected = true; return listConnectors(); }
+      case "disconnect_connector": { connectors.find((item) => item.id === args.connectorId)!.connected = false; return listConnectors(); }
+      case "set_connector_access": { connectors.find((item) => item.id === args.connectorId)!.access = args.access; return listConnectors(); }
+      case "test_connector": await wait(1200); return { status: "connected", tools: ["list_projects", "list_deployments", "get_deployment", "search_docs"] };
+      case "google_disconnect": Object.assign(google, { connected: false, email: "" }); return { ...google };
       case "list_voices": return [{ name: "Ava (Premium)", locale: "en_US" }, { name: "Samantha", locale: "en_US" }, { name: "Daniel", locale: "en_GB" }];
       case "speak": await wait(3000); return true;
       case "stop_speaking": return null;

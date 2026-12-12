@@ -75,6 +75,22 @@ export type Plugin = {
 };
 export type PluginDraft = Omit<Plugin, "id" | "createdAt"> & { id?: string };
 
+/** The Google account connected for Gmail and Calendar, if any. */
+export type GoogleStatus = { connected: boolean; email: string; clientId: string; hasSecret: boolean };
+export type MicrosoftStatus = { connected: boolean; email: string; clientId: string };
+/** A service with its own tool server, set up in the app. */
+export type Connector = {
+  id: string;
+  name: string;
+  about: string;
+  note: string;
+  /** Sign in on the service's page, or paste an access token. */
+  signIn: "browser" | "token";
+  tokenPage: string;
+  connected: boolean;
+  access: "off" | "ask" | "allow";
+};
+
 /** One teammate asking another for help while writing a reply. */
 export type Handoff = { botId: string; question: string; answer: string; status: "working" | "done" | "error" };
 

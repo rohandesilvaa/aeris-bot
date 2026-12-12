@@ -137,6 +137,8 @@ export default function App() {
   const [claudeInfo, setClaudeInfo] = useState<ClaudeCodeInfo | null>(null);
   const [instructions, setInstructions] = useState(() => localStorage.getItem("aeris.instructions") ?? "");
   const [defaultInstructions, setDefaultInstructions] = useState("");
+  const [userName, setUserName] = useState(() => localStorage.getItem("aeris.user-name") ?? "");
+  const [defaultUserName, setDefaultUserName] = useState("");
   const [workspaceDir, setWorkspaceDir] = useState(() => localStorage.getItem("aeris.workspace") ?? "");
   const [workspacePath, setWorkspacePath] = useState("");
   const [workspaceError, setWorkspaceError] = useState("");
@@ -202,6 +204,7 @@ export default function App() {
   // ---- Persistence of small preferences ----
   useEffect(() => { localStorage.setItem("aeris.claude", JSON.stringify(claude)); }, [claude]);
   useEffect(() => { localStorage.setItem("aeris.instructions", instructions); }, [instructions]);
+  useEffect(() => { localStorage.setItem("aeris.user-name", userName); }, [userName]);
   useEffect(() => { localStorage.setItem("aeris.voice", JSON.stringify(voiceConfig)); }, [voiceConfig]);
   useEffect(() => { localStorage.setItem("aeris.team-mode", teamMode ? "on" : "off"); }, [teamMode]);
   useEffect(() => { localStorage.setItem("aeris.active-bot", activeBotId); }, [activeBotId]);
@@ -213,13 +216,14 @@ export default function App() {
   useEffect(() => { statusRef.current = status; }, [status]);
   useEffect(() => { activeChatRef.current = activeChatId; }, [activeChatId]);
 
-  // Routines run in the backend with nobody at the keyboard, so it needs
-  // these settings itself.
+  // The backend keeps its own copy of these settings: it reads your name for
+  // every reply, and routines run with nobody at the keyboard. Aeris's
+  // built-in instructions mention your name, so they are read again after it.
   useEffect(() => {
     void invoke("sync_settings", {
-      settings: { claudeBinaryPath: claude.binaryPath, claudeModel: claude.model, personaPrompt: instructions, workspaceDir },
-    }).catch(() => {});
-  }, [claude, instructions, workspaceDir]);
+      settings: { claudeBinaryPath: claude.binaryPath, claudeModel: claude.model, personaPrompt: instructions, workspaceDir, userName },
+    }).then(() => invoke<string>("default_persona")).then(setDefaultInstructions).catch(() => {});
+  }, [claude, instructions, workspaceDir, userName]);
 
   // When a routine finishes, show its thread as new, or refresh it if open.
   useEffect(() => {
@@ -252,7 +256,7 @@ export default function App() {
     if (bootstrappedRef.current) return;
     bootstrappedRef.current = true;
     void bootstrap();
-    void invoke<string>("default_persona").then(setDefaultInstructions).catch(() => {});
+    void invoke<string>("default_user_name").then(setDefaultUserName).catch(() => {});
   }, []);
 
   // Voices come from macOS itself, so ones downloaded in System Settings are
@@ -1103,7 +1107,8 @@ export default function App() {
           instructions={instructions} defaultInstructions={defaultInstructions} onInstructionsChange={setInstructions}
           voices={voices} speechVoice={speechVoice} onSpeechVoiceChange={setSpeechVoice}
           readAloud={readAloud} onReadAloudChange={setReadAloud}
-          onPlaySample={() => speak(`Hello Rohan. This is how ${activeBot.name} sounds when reading a reply.`)}
+          userName={userName} defaultUserName={defaultUserName} onUserNameChange={setUserName}
+          onPlaySample={() => speak(`Hello ${userName.trim() || defaultUserName || "there"}. This is how ${activeBot.name} sounds when reading a reply.`)}
           voice={voiceConfig} onVoiceChange={setVoiceConfig}
           workspaceDir={workspaceDir} workspacePath={workspacePath} workspaceError={workspaceError}
           onWorkspaceDirChange={setWorkspaceDir} onOpenWorkspace={openWorkspace}

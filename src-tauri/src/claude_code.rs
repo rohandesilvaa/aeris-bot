@@ -24,10 +24,10 @@ pub const WEB_TOOLS: &str = "WebSearch,WebFetch";
 const WORKSPACE_TOOLS: &str = "Read,Write,Edit,Glob,Grep,Bash,WebSearch,WebFetch";
 const WORKSPACE_AUTO_ALLOWED: &str = "Read,Glob,Grep,WebSearch,WebFetch";
 /// Without this rule Claude Code runs shell commands it judges read-only
-/// without asking. Every command must go through Rohan.
+/// without asking. Every command must go through the user.
 const ASK_FOR_EVERY_COMMAND: &str = r#"{"permissions":{"ask":["Bash"]}}"#;
 const NEEDS_APPROVAL: [&str; 3] = ["Bash", "Write", "Edit"];
-const DECLINED: &str = "Rohan declined this action. Do not try another way to do it; ask him what he would like instead.";
+const DECLINED: &str = "The user declined this action. Do not try another way to do it; ask what they would like instead.";
 
 /// Something a teammate did with a tool, in words for the thread.
 pub struct ToolUse {
@@ -35,7 +35,7 @@ pub struct ToolUse {
     pub summary: String,
 }
 
-/// Something a teammate wants to do that needs Rohan's approval first.
+/// Something a teammate wants to do that needs the user's approval first.
 pub struct ToolRequest {
     pub tool: String,
     pub summary: String,
@@ -57,7 +57,13 @@ pub struct HostTool<'a> {
     pub description: String,
     pub input_schema: Value,
     pub call: &'a HostToolFn<'a>,
+    /// Set for a tool that must be approved before each use.
+    pub approval: Option<DescribeApproval>,
 }
+
+/// Given a tool's name and input, the summary and detail of the question
+/// put to the user.
+pub type DescribeApproval = fn(&str, &Value) -> (String, String);
 
 pub type HostToolFn<'a> = dyn Fn(Value) -> BoxFuture<'a, Result<String, String>> + Sync + 'a;
 
@@ -89,7 +95,7 @@ fn text_field<'a>(input: &'a Value, key: &str) -> &'a str {
     input.get(key).and_then(Value::as_str).unwrap_or_default()
 }
 
-/// A path as Rohan would say it: relative to the workspace when inside it.
+/// A path as the user would say it: relative to the workspace when inside it.
 fn short_path(path: &str, cwd: &Path) -> String {
     Path::new(path)
         .strip_prefix(cwd)
@@ -200,7 +206,7 @@ pub fn resolve_binary(configured: &str) -> Result<PathBuf, String> {
 
 /// When Aeris itself was launched from inside a Claude Code session (for
 /// example `tauri dev` started by an agent), drop that session's variables so
-/// the CLI uses Rohan's own login instead of the host session's credentials.
+/// the CLI uses the user's own login instead of the host session's credentials.
 fn base_command(binary: &Path) -> Command {
     let mut command = Command::new(binary);
     if env::var_os("CLAUDECODE").is_some() {
@@ -214,8 +220,29 @@ fn base_command(binary: &Path) -> Command {
             }
         }
     }
+    command.env("PATH", search_path());
     command.kill_on_drop(true);
     command
+}
+
+/// An app opened from the Finder gets a bare `PATH`, without the folders
+/// where tools such as `npx` live. Plugins started by Claude Code need them.
+fn search_path() -> String {
+    let mut folders: Vec<PathBuf> = env::var_os("PATH")
+        .map(|path| env::split_paths(&path).collect())
+        .unwrap_or_default();
+    let mut extra = vec![PathBuf::from("/opt/homebrew/bin"), PathBuf::from("/usr/local/bin")];
+    if let Some(home) = env::var_os("HOME") {
+        extra.push(PathBuf::from(home).join(".local/bin"));
+    }
+    for folder in extra.into_iter().chain(["/usr/bin", "/bin"].map(PathBuf::from)) {
+        if !folders.contains(&folder) {
+            folders.push(folder);
+        }
+    }
+    env::join_paths(folders)
+        .map(|path| path.to_string_lossy().into_owned())
+        .unwrap_or_default()
 }
 
 #[tauri::command]
@@ -632,10 +659,12 @@ pub async fn run(
     }
     if !request.host_tools.is_empty() {
         servers.insert(HOST_SERVER.to_string(), json!({ "type": "sdk", "name": HOST_SERVER }));
+        // Tools that need approval are left out, so Claude Code asks first.
         allowed.extend(
             request
                 .host_tools
                 .iter()
+                .filter(|tool| tool.approval.is_none())
                 .map(|tool| format!("mcp__{HOST_SERVER}__{}", tool.name)),
         );
     }
@@ -691,12 +720,25 @@ pub async fn run(
         };
         if let Some((request_id, control)) = parse_control_request(&line) {
             // Both kinds of question wait on something outside this loop (an
-            // answer from Rohan, or another teammate), so stay stoppable.
+            // answer from the user, or another teammate), so stay stoppable.
             let answer = async {
                 match (text_field(&control, "subtype"), request.workspace) {
                     ("can_use_tool", Some(hooks)) => {
                         let tool = text_field(&control, "tool_name").to_string();
                         let input = control.get("input").cloned().unwrap_or(Value::Null);
+                        let own_tool = tool
+                            .strip_prefix(&format!("mcp__{HOST_SERVER}__"))
+                            .and_then(|name| request.host_tools.iter().find(|host| host.name == name))
+                            .and_then(|host| host.approval.map(|describe| describe(host.name, &input)));
+                        if let Some((summary, detail)) = own_tool {
+                            let question = ToolRequest { tool: tool.clone(), summary: summary.clone(), detail };
+                            let allowed = (hooks.approve)(question).await;
+                            // When allowed, the tool reports its own result.
+                            if !allowed {
+                                (hooks.on_tool)(ToolUse { summary: format!("Not allowed: {summary}"), tool });
+                            }
+                            return permission_decision(input, allowed);
+                        }
                         let allowed =
                             (hooks.approve)(describe_request(&tool, &input, request.cwd)).await;
                         // Reported only now, so the thread never says "Ran"
@@ -733,7 +775,7 @@ pub async fn run(
             on_chunk(chunk);
         }
         for (tool, input) in parser.tool_uses.drain(..) {
-            // Writes and commands are reported when Rohan answers, above.
+            // Writes and commands are reported when the user answers, above.
             // The app's own tools report their progress themselves, and
             // plugin tools that ask first are reported with the answer.
             if NEEDS_APPROVAL.contains(&tool.as_str())
@@ -881,7 +923,7 @@ mod tests {
         fn echo<'a>(arguments: Value) -> BoxFuture<'a, Result<String, String>> {
             Box::pin(async move { Ok(format!("asked {}", text_field(&arguments, "teammate"))) })
         }
-        let tools = [HostTool { name: "ask_teammate", description: "Ask".into(), input_schema: json!({}), call: &echo }];
+        let tools = [HostTool { name: "ask_teammate", description: "Ask".into(), input_schema: json!({}), call: &echo, approval: None }];
         let answer = |message: Value| tauri::async_runtime::block_on(answer_tool_message(&message, &tools));
         let listed = answer(json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }));
         assert_eq!(listed.pointer("/result/tools/0/name").and_then(Value::as_str), Some("ask_teammate"));

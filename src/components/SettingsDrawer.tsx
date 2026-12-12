@@ -14,6 +14,9 @@ type Props = {
   claudeInfo: ClaudeCodeInfo | null;
   onClaudeChange: (config: ClaudeConfig) => void;
   onCheckClaude: () => void;
+  userName: string;
+  defaultUserName: string;
+  onUserNameChange: (value: string) => void;
   instructions: string;
   defaultInstructions: string;
   onInstructionsChange: (value: string) => void;
@@ -45,6 +48,11 @@ export default function SettingsDrawer(props: Props) {
           <button className="icon-button" aria-label="Close settings" onClick={props.onClose}><X size={17} /></button>
         </header>
         <div className="form">
+          <div className="form-section wide"><h3>You</h3><p>What your teammates call you.</p></div>
+          <label className="wide">Your name
+            <input value={props.userName} maxLength={40} placeholder={props.defaultUserName || "Your first name"} onChange={(e) => props.onUserNameChange(e.target.value)} />
+          </label>
+
           <div className="form-section wide"><h3>Claude Code</h3><p>Every teammate thinks with Claude, through the Claude Code CLI on this Mac.</p></div>
           <div className={`connection wide ${ready ? "online" : "offline"}`}>
             <span>{ready ? "Ready" : claudeInfo?.installed ? "Signed out" : claudeInfo ? "Not found" : "Checking"}</span>

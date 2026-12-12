@@ -21,7 +21,7 @@ export const TEMPLATES: Array<Pick<Bot, "name" | "title" | "description" | "inst
   {
     name: "Scout",
     title: "Researcher",
-    description: "Finds and checks facts before Rohan relies on them.",
+    description: "Finds and checks facts before anyone relies on them.",
     instructions: "Search the web for anything that may have changed. Answer with what is known, how sure you are, and what is still unverified. Keep it short and link your sources.",
   },
   {
@@ -33,13 +33,13 @@ export const TEMPLATES: Array<Pick<Bot, "name" | "title" | "description" | "inst
   {
     name: "Quill",
     title: "Writer",
-    description: "Drafts and edits posts, emails, and documents in Rohan's voice.",
+    description: "Drafts and edits posts, emails, and documents.",
     instructions: "Write plainly and get to the point. Offer one strong draft instead of several options. When editing, change as little as needed and say what you changed.",
   },
   {
     name: "Forge",
     title: "Engineer",
-    description: "Helps design, write, and debug code for Rohan's projects.",
+    description: "Helps design, write, and debug code.",
     instructions: "Ask for the error text or the code before guessing. Explain the cause in one or two sentences, then give the smallest change that fixes it, as a complete code block.",
   },
   {

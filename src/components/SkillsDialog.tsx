@@ -49,7 +49,7 @@ export default function SkillsDialog({ initial, onClose }: Props) {
           <div className="form">
             <label className="wide">Name<input autoFocus value={editing.name} maxLength={60} placeholder="Lesson notes" onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></label>
             <label className="wide">When to use it
-              <input value={editing.description} maxLength={300} placeholder="When Rohan asks for notes for a new lesson." onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
+              <input value={editing.description} maxLength={300} placeholder="When I ask for notes for a new lesson." onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
             </label>
             <label className="wide">Steps to follow
               <textarea rows={11} value={editing.instructions} placeholder={"1. Ask for the topic if it is missing.\n2. …"} onChange={(e) => setEditing({ ...editing, instructions: e.target.value })} />

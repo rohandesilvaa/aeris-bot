@@ -35,7 +35,7 @@ pub struct SkillInput {
     pub instructions: String,
 }
 
-/// A skill proposed from a finished thread, for Rohan to review and save.
+/// A skill proposed from a finished thread, for the user to review and save.
 #[derive(Debug, Serialize, PartialEq)]
 pub struct SkillDraft {
     pub name: String,
@@ -47,7 +47,7 @@ fn limited(value: &str, max_chars: usize) -> String {
     value.trim().chars().take(max_chars).collect()
 }
 
-pub fn all(state: &State<'_, DatabaseState>) -> Result<Vec<Skill>, String> {
+pub fn all(state: &DatabaseState) -> Result<Vec<Skill>, String> {
     let connection = state.0.lock().map_err(|_| "Could not lock the database")?;
     let mut statement = connection
         .prepare("SELECT id, name, description, instructions, created_at FROM skills ORDER BY name COLLATE NOCASE")
@@ -123,7 +123,7 @@ const DRAFT_PROMPT: &str = r#"You turn a finished piece of work into a reusable 
 Read the conversation and reply with only a JSON object with these string fields:
 - "name": a short title of at most five words.
 - "description": one sentence saying when to use the skill.
-- "instructions": the procedure, written as instructions to a teammate: numbered steps, the rules for decisions that came up, and the format the result must have. Replace the specifics of this one conversation with placeholders in [square brackets], and keep every preference Rohan stated."#;
+- "instructions": the procedure, written as instructions to a teammate: numbered steps, the rules for decisions that came up, and the format the result must have. Replace the specifics of this one conversation with placeholders in [square brackets], and keep every preference the user stated."#;
 
 /// Pulls the skill out of the model's reply, which should be a JSON object
 /// but may arrive wrapped in a code fence or a sentence.
@@ -152,7 +152,7 @@ pub async fn draft_skill(chat_id: String, app: AppHandle) -> Result<SkillDraft, 
     let transcript: Vec<String> = recent
         .iter()
         .map(|message| {
-            let speaker = if message.role == "user" { "Rohan" } else { "Teammate" };
+            let speaker = if message.role == "user" { "User" } else { "Teammate" };
             let text: String = message.content.chars().take(2_000).collect();
             format!("{speaker}: {text}")
         })

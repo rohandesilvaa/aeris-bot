@@ -4,7 +4,7 @@
 //! configuration.
 
 use crate::{
-    claude_code,
+    claude_code, connectors,
     database::{now_ms, DatabaseState},
     settings,
 };
@@ -52,7 +52,7 @@ pub struct PluginSet {
     pub servers: Map<String, Value>,
     /// Tool-name prefixes that run without asking.
     pub allow: Vec<String>,
-    /// Tool-name prefixes that need Rohan's approval each time.
+    /// Tool-name prefixes that need the user's approval each time.
     pub ask: Vec<String>,
     pub names: Vec<String>,
 }
@@ -66,6 +66,7 @@ impl PluginSet {
 fn valid_name(name: &str) -> bool {
     (2..=30).contains(&name.len())
         && name != claude_code::HOST_SERVER
+        && !connectors::is_reserved(name)
         && name
             .chars()
             .all(|character| character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-' || character == '_')
@@ -139,7 +140,7 @@ pub fn plugin_set(plugins: &[Plugin]) -> PluginSet {
     set
 }
 
-pub fn all(state: &State<'_, DatabaseState>) -> Result<Vec<Plugin>, String> {
+pub fn all(state: &DatabaseState) -> Result<Vec<Plugin>, String> {
     let connection = state.0.lock().map_err(|_| "Could not lock the database")?;
     let mut statement = connection
         .prepare("SELECT id, name, kind, target, secrets, access, created_at FROM plugins ORDER BY name")
@@ -169,6 +170,9 @@ pub fn list_plugins(state: State<'_, DatabaseState>) -> Result<Vec<Plugin>, Stri
 #[tauri::command]
 pub fn save_plugin(input: PluginInput, state: State<'_, DatabaseState>) -> Result<(), String> {
     let name = input.name.trim().to_lowercase();
+    if connectors::is_reserved(&name) {
+        return Err(format!("{name} is a built-in connector. Connect it from the list instead, or choose another name."));
+    }
     if !valid_name(&name) {
         return Err("Use a short name of lowercase letters, digits, - or _, such as notes or github.".into());
     }
@@ -286,7 +290,7 @@ mod tests {
 
     #[test]
     fn plugin_names_are_kept_safe_for_tool_names() {
-        assert!(valid_name("github") && valid_name("my_notes-2"));
-        assert!(!valid_name("My Notes") && !valid_name("a") && !valid_name("team"));
+        assert!(valid_name("gitlab") && valid_name("my_notes-2"));
+        assert!(!valid_name("My Notes") && !valid_name("a") && !valid_name("team") && !valid_name("github"));
     }
 }

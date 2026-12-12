@@ -1,14 +1,19 @@
 mod agents;
 mod claude_code;
+mod connectors;
 mod database;
+mod google;
 mod inference;
 mod memory;
+mod microsoft;
 mod models;
 mod plugins;
 mod routines;
 mod settings;
+mod signin;
 mod skills;
 mod speech;
+mod toolkit;
 mod voice;
 
 use database::{initialize, DatabaseState};
@@ -66,6 +71,21 @@ pub fn run() {
             routines::delete_routine,
             routines::run_routine_now,
             settings::sync_settings,
+            settings::default_user_name,
+            google::google_status,
+            google::google_connect,
+            google::google_disconnect,
+            google::open_google_setup,
+            microsoft::microsoft_status,
+            microsoft::microsoft_connect,
+            microsoft::microsoft_disconnect,
+            microsoft::open_microsoft_setup,
+            connectors::list_connectors,
+            connectors::connect_connector,
+            connectors::disconnect_connector,
+            connectors::set_connector_access,
+            connectors::test_connector,
+            connectors::open_connector_token_page,
             speech::list_voices,
             speech::speak,
             speech::stop_speaking,

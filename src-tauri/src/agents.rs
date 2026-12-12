@@ -1,10 +1,10 @@
-//! Aeris's agent team: three specialists work on the latest request, a
-//! reviewer checks their notes, and Aeris writes the final reply from them.
+//! The agent team: three specialists work on the latest request, a reviewer
+//! checks their notes, and the teammate writes the final reply from them.
 
 use crate::{
     claude_code::{self, ClaudeRequest, HostTool, WorkspaceHooks},
-    plugins::PluginSet,
     models::Message,
+    plugins::PluginSet,
 };
 use futures_util::future::join_all;
 use std::path::{Path, PathBuf};
@@ -154,7 +154,7 @@ pub enum TeamEvent {
     AgentChunk(&'static str, String),
     AgentDone(&'static str),
     AgentError(&'static str, String),
-    /// Text of the final reply as Aeris writes it.
+    /// Text of the final reply as the teammate writes it.
     Reply(String),
 }
 
@@ -178,7 +178,7 @@ pub(crate) fn turn(role: &str, content: String) -> Message {
 
 fn agent_system_prompt(spec: &AgentSpec, word_limit: u32, web: bool) -> String {
     let mut prompt = format!(
-        "You are {}, the {} specialist on Aeris's internal agent team. Aeris is Rohan's personal AI assistant: the team prepares working notes and Aeris writes the final reply.\n{}\nWrite compact working notes for Aeris as short bullet points, at most {word_limit} words. Do not greet, do not address Rohan, and do not write the final answer.",
+        "You are {}, the {} specialist on an internal agent team that supports an AI assistant. The team prepares working notes and the assistant writes the final reply to the user.\n{}\nWrite compact working notes for the assistant as short bullet points, at most {word_limit} words. Do not greet, do not address the user, and do not write the final answer.",
         spec.name, spec.role, spec.brief
     );
     if web {
@@ -197,7 +197,7 @@ fn notes_block(steps: &[(&AgentSpec, String)]) -> String {
 
 pub fn reply_system_prompt(persona: &str, notes: &str) -> String {
     format!(
-        "{persona}\n\nYour internal agent team prepared the notes below for Rohan's latest message. Use them to write one final reply in your own voice: keep what is correct and useful, fix what the reviewer flagged, and drop the rest. Do not mention the team or the notes unless Rohan asks about them.\n\n<team_notes>\n{notes}\n</team_notes>"
+        "{persona}\n\nYour internal agent team prepared the notes below for the latest message. Use them to write one final reply in your own voice: keep what is correct and useful, fix what the reviewer flagged, and drop the rest. Do not mention the team or the notes unless you are asked about them.\n\n<team_notes>\n{notes}\n</team_notes>"
     )
 }
 
@@ -284,7 +284,7 @@ pub async fn run_team(
     let review_turns = [turn(
         "user",
         format!(
-            "Rohan's latest request:\n{request}\n\nTeam notes:\n\n{}",
+            "The latest request:\n{request}\n\nTeam notes:\n\n{}",
             notes_block(&notes)
         ),
     )];
@@ -304,7 +304,7 @@ pub async fn run_team(
         return Ok(cancelled());
     }
 
-    // Phase 3: Aeris writes the reply.
+    // Phase 3: the teammate writes the reply.
     let on_chunk = |chunk: String| emit(TeamEvent::Reply(chunk));
     let reply = backend
         .work(
