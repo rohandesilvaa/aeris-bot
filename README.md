@@ -1,6 +1,63 @@
-# Aeris Bot
+<p align="center">
+  <img src="docs/banner.svg" alt="Aeris Bot: a private team of AI teammates, as a native macOS app" width="100%">
+</p>
 
-A private team of AI teammates, as a macOS app. Built with Tauri, Rust, React, and SQLite. Every teammate thinks with Claude through the Claude Code CLI.
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-native_app-000000?logo=apple&logoColor=white" alt="Native macOS app">
+  <img src="https://img.shields.io/badge/Tauri_2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2">
+  <img src="https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white" alt="Rust">
+  <img src="https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/Claude_Code-D97757?logo=anthropic&logoColor=white" alt="Claude Code">
+  <img src="https://img.shields.io/badge/tests-67_passing-2EA043" alt="67 tests passing">
+</p>
+
+**Aeris Bot** is a private team of AI teammates, as a macOS app. Built with Tauri, Rust, React, and SQLite. Every teammate thinks with Claude through the Claude Code CLI: it remembers what matters, asks other teammates for help, brings in parallel specialists for hard questions, uses your tools (Gmail, Outlook, GitHub and more) and never writes a file, sends an email or runs a command without your approval.
+
+<p align="center">
+  <img src="docs/demo.gif" alt="Demo: Aeris answers with four specialists working in parallel, then asks Guru for help and waits for approval before writing a file" width="100%">
+  <br>
+  <sub>Interface walkthrough recorded in the browser preview (<code>src/devMock.ts</code>), which simulates the replies. <a href="docs/demo.mp4">MP4 version</a>.</sub>
+</p>
+
+## Highlights
+
+- **A team, not a chatbot.** Each teammate has its own role, instructions, threads and long-term memory. Group threads hold two to six teammates.
+- **Parallel specialists.** Atlas (research), Vega (reasoning) and Nova (ideas) work at the same time, Argus reviews their notes, then the teammate writes the answer.
+- **Real tools, with guard rails.** Gmail, Google Calendar and Drive, Outlook and OneDrive, GitHub, Canva, Vercel and your own MCP plugins. Every email, event, file write and shell command waits for your **Allow**.
+- **Works while you're away.** Routines send a teammate the same request on a schedule. Commands never run in a routine, no email is sent, and file writes happen only if you turned that on for the routine.
+- **Voice.** Speech is transcribed on the Mac by `whisper-server`; replies are read aloud by macOS voices, with a hologram face that shows whether the teammate is listening, working or replying.
+- **Local first.** Chats, memory and settings live in a local SQLite database. Messages leave the Mac only to generate replies.
+
+## By the numbers
+
+| | |
+|---|---|
+| Rust core | ~7,200 lines in 19 modules, 51 Tauri commands |
+| Interface | ~2,700 lines of React + TypeScript |
+| Tests | **67 Rust unit tests, all passing** (`cargo test`) |
+| Tool access levels | off · ask before every use · allowed, per plugin and connector |
+| Specialists per hard question | 4 (3 in parallel + 1 reviewer) |
+
+## Architecture
+
+<img src="docs/architecture.svg" alt="Architecture: React interface and Rust core in a Tauri app, SQLite, workspace folder, whisper-server, Claude Code CLI, Anthropic Claude, MCP tool servers and approvals" width="100%">
+
+<img src="docs/reply-flow.svg" alt="How a reply with Specialists is made: your message, Atlas, Vega and Nova in parallel, Argus reviews, the teammate writes the reply, Haiku updates memory" width="100%">
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/specialists.png" alt="Atlas, Vega and Nova working in parallel while Argus waits to review"><br><sub>Specialists working in parallel</sub></td>
+    <td width="50%"><img src="docs/approval.png" alt="Aeris asks Guru for help and asks for approval before writing notes/networks.md"><br><sub>A handoff to Guru, then an approval before a file write</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/voice.png" alt="Voice mode with the hologram face"><br><sub>Voice mode with the hologram face</sub></td>
+    <td width="50%"><img src="docs/plugins.png" alt="Plugins: Google, Microsoft, GitHub, Canva, Vercel, S&amp;P Global and your own MCP plugins"><br><sub>Accounts, connectors and your own MCP plugins</sub></td>
+  </tr>
+</table>
 
 ## What it does
 
