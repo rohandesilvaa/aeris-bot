@@ -1,19 +1,16 @@
-import { X } from "lucide-react";
-import type { ClaudeCodeInfo, ClaudeConfig, SystemVoice, VoiceConfig } from "../types";
+import { Pencil, Plus, X } from "lucide-react";
+import type { ClaudeCodeInfo, ClaudeConfig, Provider, SystemVoice, VoiceConfig } from "../types";
 import { pickVoice } from "../lib/speech";
-
-export const CLAUDE_MODELS = [
-  { value: "", label: "Claude Code default" },
-  { value: "opus", label: "Opus" },
-  { value: "sonnet", label: "Sonnet" },
-  { value: "haiku", label: "Haiku" },
-];
+import ModelSelect from "./ModelSelect";
 
 type Props = {
   claude: ClaudeConfig;
   claudeInfo: ClaudeCodeInfo | null;
   onClaudeChange: (config: ClaudeConfig) => void;
   onCheckClaude: () => void;
+  providers: Provider[];
+  /** Opens a provider to change it, or null to add one. */
+  onEditProvider: (provider: Provider | null) => void;
   userName: string;
   defaultUserName: string;
   onUserNameChange: (value: string) => void;
@@ -53,21 +50,34 @@ export default function SettingsDrawer(props: Props) {
             <input value={props.userName} maxLength={40} placeholder={props.defaultUserName || "Your first name"} onChange={(e) => props.onUserNameChange(e.target.value)} />
           </label>
 
-          <div className="form-section wide"><h3>Claude Code</h3><p>Every teammate thinks with Claude, through the Claude Code CLI on this Mac.</p></div>
+          <div className="form-section wide"><h3>Models</h3><p>What your teammates think with. Each teammate can also have a model of its own, in its profile.</p></div>
+          <label className="wide">Default model
+            <ModelSelect value={claude.model} providers={props.providers} onChange={(model) => props.onClaudeChange({ ...claude, model })} />
+          </label>
+          <ul className="library wide">
+            {props.providers.map((provider) => (
+              <li key={provider.id}>
+                <span><strong>{provider.name}</strong><small>{provider.models.join(", ")}</small></span>
+                <button className="icon-button" aria-label={`Edit ${provider.name}`} onClick={() => props.onEditProvider(provider)}><Pencil size={14} /></button>
+              </li>
+            ))}
+            {props.providers.length === 0 && <li className="library-empty">Only Claude Code so far. Add the Claude API, OpenAI, Gemini, a model on this Mac, or any other service.</li>}
+          </ul>
+          <div className="form-row wide">
+            <span>Keys are kept in the Keychain.</span>
+            <button className="ghost compact" onClick={() => props.onEditProvider(null)}><Plus size={13} /> Add a provider</button>
+          </div>
+
+          <div className="form-section wide"><h3>Claude Code</h3><p>The Claude Code CLI on this Mac, signed in with your own Claude account.</p></div>
           <div className={`connection wide ${ready ? "online" : "offline"}`}>
             <span>{ready ? "Ready" : claudeInfo?.installed ? "Signed out" : claudeInfo ? "Not found" : "Checking"}</span>
             <small>{claudeInfo?.message ?? "Checking Claude Code…"}</small>
             <button className="ghost compact" onClick={props.onCheckClaude}>Check again</button>
           </div>
-          <label className="wide">Model
-            <select value={claude.model} onChange={(e) => props.onClaudeChange({ ...claude, model: e.target.value })}>
-              {CLAUDE_MODELS.map((model) => <option key={model.value} value={model.value}>{model.label}</option>)}
-            </select>
-          </label>
           <label className="wide">Claude Code CLI path
             <input value={claude.binaryPath} placeholder={claudeInfo?.path ?? "Found automatically"} onChange={(e) => props.onClaudeChange({ ...claude, binaryPath: e.target.value })} />
           </label>
-          <p className="note wide">Messages go to Anthropic, including anything a teammate reads from the workspace.</p>
+          <p className="note wide">A message goes to the company whose model answers it, including anything a teammate reads from the workspace. With Claude Code, that is Anthropic.</p>
 
           <div className="form-section wide"><h3>Workspace</h3><p>One folder on this Mac that teammates share. They can read it freely; every file write and every command waits for your approval. Nothing outside it can be opened.</p></div>
           <label className="wide">Workspace folder

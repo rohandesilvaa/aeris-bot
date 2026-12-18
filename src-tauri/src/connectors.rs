@@ -3,7 +3,6 @@
 //! command line. Once connected, a connector behaves like a plugin.
 
 use crate::{
-    claude_code,
     database::{now_ms, DatabaseState},
     plugins::PluginSet,
     settings,
@@ -514,7 +513,7 @@ pub async fn add_to(set: &mut PluginSet, database: &DatabaseState) {
     }
 }
 
-/// Starts Claude Code with only this connector to see whether it connects
+/// Connects to only this connector to see whether it answers
 /// and which tools it offers. No message is sent to the model.
 #[tauri::command]
 pub async fn test_connector(connector_id: String, app: AppHandle) -> Result<crate::plugins::PluginCheck, String> {
@@ -527,8 +526,7 @@ pub async fn test_connector(connector_id: String, app: AppHandle) -> Result<crat
         .map(|path| path.join("claude-workspace"))
         .map_err(|error| error.to_string())?;
     let binary = settings::load(&database).claude_binary_path;
-    let (status, tools) = claude_code::probe_server(&binary, &neutral_dir, preset.id, server_definition(preset, &state)).await?;
-    Ok(crate::plugins::PluginCheck { status, tools })
+    crate::plugins::check(&binary, &neutral_dir, preset.id, server_definition(preset, &state)).await
 }
 
 #[cfg(test)]

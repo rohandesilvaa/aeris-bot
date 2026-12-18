@@ -12,9 +12,10 @@ export const AERIS_BOT: Bot = {
   memory: "",
   memoryEnabled: true,
   workspaceEnabled: true,
+  model: "",
   createdAt: 0,
 };
-export const EMPTY_DRAFT: BotDraft = { id: null, name: "", title: "", description: "", instructions: "", memory: "", memoryEnabled: true, workspaceEnabled: true };
+export const EMPTY_DRAFT: BotDraft = { id: null, name: "", title: "", description: "", instructions: "", memory: "", memoryEnabled: true, workspaceEnabled: true, model: "" };
 
 /** Starting points for a new teammate. Each one does a single job. */
 export const TEMPLATES: Array<Pick<Bot, "name" | "title" | "description" | "instructions">> = [

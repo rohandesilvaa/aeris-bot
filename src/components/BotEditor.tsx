@@ -1,10 +1,13 @@
 import { Trash2, X } from "lucide-react";
-import type { BotDraft } from "../types";
+import type { BotDraft, Provider } from "../types";
 import { AERIS_ID, TEMPLATES } from "../team";
+import ModelSelect from "./ModelSelect";
 
 type Props = {
   draft: BotDraft;
   error: string;
+  providers: Provider[];
+  defaultModel: string;
   onChange: (draft: BotDraft) => void;
   onSave: () => void;
   onDelete: (botId: string) => void;
@@ -12,7 +15,7 @@ type Props = {
 };
 
 /** Create or edit a teammate: who it is, how it works, what it remembers. */
-export default function BotEditor({ draft, error, onChange, onSave, onDelete, onClose }: Props) {
+export default function BotEditor({ draft, error, providers, defaultModel, onChange, onSave, onDelete, onClose }: Props) {
   const isAeris = draft.id === AERIS_ID;
   return (
     <div className="backdrop" role="presentation" onMouseDown={onClose}>
@@ -31,7 +34,7 @@ export default function BotEditor({ draft, error, onChange, onSave, onDelete, on
             </div>
           )}
           {isAeris ? (
-            <p className="note wide">Aeris is your chief of staff. Its instructions are in Settings. Here you can see and change what it remembers.</p>
+            <p className="note wide">Aeris is your chief of staff. Its instructions are in Settings. Here you can choose its model and see and change what it remembers.</p>
           ) : <>
             <label>Name<input autoFocus value={draft.name} maxLength={40} placeholder="Scout" onChange={(e) => onChange({ ...draft, name: e.target.value })} /></label>
             <label>Role<input value={draft.title} maxLength={60} placeholder="Researcher" onChange={(e) => onChange({ ...draft, title: e.target.value })} /></label>
@@ -42,6 +45,9 @@ export default function BotEditor({ draft, error, onChange, onSave, onDelete, on
               <textarea rows={6} value={draft.instructions} placeholder="Tone, format, steps to follow, things to avoid." onChange={(e) => onChange({ ...draft, instructions: e.target.value })} />
             </label>
           </>}
+          <label className="wide">Model
+            <ModelSelect value={draft.model} providers={providers} appDefault={defaultModel} onChange={(model) => onChange({ ...draft, model })} />
+          </label>
           <label className="check wide"><input type="checkbox" checked={draft.workspaceEnabled} onChange={(e) => onChange({ ...draft, workspaceEnabled: e.target.checked })} /> Can work in the workspace folder: read and write files, run commands. You approve each write and command.</label>
           <label className="check wide"><input type="checkbox" checked={draft.memoryEnabled} onChange={(e) => onChange({ ...draft, memoryEnabled: e.target.checked })} /> Remember things across threads</label>
           {draft.memoryEnabled && (

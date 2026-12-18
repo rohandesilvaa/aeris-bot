@@ -1001,7 +1001,8 @@ mod tests {
     fn new_files_are_uploaded_for_google_to_convert() {
         let (content_type, body) = new_file_upload("Marks", "sheet", "Name,ICT\nNimal,87");
         assert_eq!(content_type, "multipart/related; boundary=aeris-bot-file");
-        assert!(body.contains(r#"{"mimeType":"application/vnd.google-apps.spreadsheet","name":"Marks"}"#));
+        let details: Value = body.lines().find_map(|line| serde_json::from_str(line).ok()).unwrap();
+        assert_eq!(details, json!({ "name": "Marks", "mimeType": "application/vnd.google-apps.spreadsheet" }));
         assert!(body.contains("Content-Type: text/csv; charset=UTF-8\r\n\r\nName,ICT\nNimal,87\r\n--aeris-bot-file--"));
         assert!(new_file_upload("Notes", "doc", "# Title").1.contains("text/markdown"));
         let (summary, detail) = approval("drive_create", &json!({ "title": "Marks", "kind": "sheet", "content": "Name,ICT" }));

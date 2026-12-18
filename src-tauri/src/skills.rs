@@ -2,9 +2,9 @@
 //! cover. One library is shared by the whole team.
 
 use crate::{
-    agents::{self, Backend},
-    database::{load_messages, now_ms, DatabaseState},
-    settings,
+    agents,
+    database::{load_chat_bot, load_messages, now_ms, DatabaseState},
+    providers, settings,
 };
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
@@ -157,15 +157,15 @@ pub async fn draft_skill(chat_id: String, app: AppHandle) -> Result<SkillDraft, 
             format!("{speaker}: {text}")
         })
         .collect();
-    let backend = Backend {
-        binary_path: saved.claude_binary_path,
-        model: saved.claude_model,
-        neutral_dir: app
-            .path()
-            .app_data_dir()
-            .map(|path| path.join("claude-workspace"))
-            .map_err(|error| error.to_string())?,
-    };
+    let neutral_dir = app
+        .path()
+        .app_data_dir()
+        .map(|path| path.join("claude-workspace"))
+        .map_err(|error| error.to_string())?;
+    // Written by the model this thread was held with.
+    let bot = load_chat_bot(&database, &chat_id)?;
+    let model = providers::model_of(&bot, &saved.claude_model);
+    let backend = providers::backend(&database, &saved.claude_binary_path, model, &neutral_dir)?;
     let turns = [agents::turn("user", transcript.join("\n\n"))];
     let completion = backend
         .complete(DRAFT_PROMPT, &turns, false, &|_| {}, &|| false)

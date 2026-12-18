@@ -1,20 +1,27 @@
 mod agents;
 mod claude_code;
 mod connectors;
+mod core_link;
 mod database;
+mod files;
 mod google;
 mod inference;
+mod llm;
+mod mcp;
 mod memory;
 mod microsoft;
 mod models;
 mod plugins;
+mod providers;
 mod routines;
+mod secrets;
 mod settings;
 mod signin;
 mod skills;
 mod speech;
 mod toolkit;
 mod voice;
+mod web;
 
 use database::{initialize, DatabaseState};
 use inference::GenerationState;
@@ -36,7 +43,9 @@ pub fn run() {
             app.manage(GenerationState::default());
             app.manage(inference::ApprovalState::default());
             app.manage(routines::RunningRoutines::default());
+            app.manage(core_link::CoreState::default());
             routines::start_scheduler(app.handle().clone());
+            core_link::start(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -62,6 +71,17 @@ pub fn run() {
             plugins::save_plugin,
             plugins::delete_plugin,
             plugins::test_plugin,
+            providers::list_providers,
+            providers::find_models,
+            providers::save_provider,
+            providers::delete_provider,
+            core_link::core_status,
+            core_link::core_connect,
+            core_link::core_run_here,
+            core_link::core_own_token,
+            core_link::core_disconnect,
+            core_link::core_sync_now,
+            core_link::core_request,
             skills::list_skills,
             skills::save_skill,
             skills::delete_skill,

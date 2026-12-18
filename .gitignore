@@ -11,6 +11,9 @@ coverage/
 src-tauri/target/
 src-tauri/gen/
 
+# The Aeris Core program, put here for a release build. It is not open source.
+src-tauri/binaries/
+
 # Local model files (never commit large model weights)
 *.gguf
 *.ggml

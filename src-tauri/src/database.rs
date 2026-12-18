@@ -101,11 +101,37 @@ pub fn initialize(connection: &Connection) -> Result<(), rusqlite::Error> {
             secrets TEXT NOT NULL DEFAULT '',
             access TEXT NOT NULL DEFAULT 'ask',
             created_at INTEGER NOT NULL
+         );
+         CREATE TABLE IF NOT EXISTS providers (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL,
+            base_url TEXT NOT NULL,
+            models TEXT NOT NULL DEFAULT '',
+            has_key INTEGER NOT NULL DEFAULT 0,
+            created_at INTEGER NOT NULL
+         );
+         -- What Aeris Core has seen of each thing, and what it has yet to hear.
+         CREATE TABLE IF NOT EXISTS core_sync (
+            kind TEXT NOT NULL,
+            id TEXT NOT NULL,
+            seq INTEGER NOT NULL,
+            hash TEXT NOT NULL,
+            PRIMARY KEY (kind, id)
+         );
+         CREATE TABLE IF NOT EXISTS core_events (
+            id TEXT PRIMARY KEY,
+            at INTEGER NOT NULL,
+            action TEXT NOT NULL,
+            detail TEXT NOT NULL,
+            bot TEXT NOT NULL,
+            thread TEXT NOT NULL
          );",
     )?;
     for (table, column, definition) in [
         ("chats", "members", "TEXT NOT NULL DEFAULT ''"),
         ("messages", "bot_id", "TEXT NOT NULL DEFAULT ''"),
+        ("bots", "model", "TEXT NOT NULL DEFAULT ''"),
     ] {
         let exists: bool = connection.query_row(
             &format!("SELECT COUNT(*) FROM pragma_table_info('{table}') WHERE name = '{column}'"),
@@ -136,7 +162,7 @@ pub fn initialize(connection: &Connection) -> Result<(), rusqlite::Error> {
 }
 
 const BOT_COLUMNS: &str =
-    "id, name, title, description, instructions, memory, memory_enabled, created_at, workspace_enabled";
+    "id, name, title, description, instructions, memory, memory_enabled, created_at, workspace_enabled, model";
 
 fn row_to_bot(row: &rusqlite::Row<'_>) -> rusqlite::Result<Bot> {
     Ok(Bot {
@@ -149,6 +175,7 @@ fn row_to_bot(row: &rusqlite::Row<'_>) -> rusqlite::Result<Bot> {
         memory_enabled: row.get(6)?,
         created_at: row.get(7)?,
         workspace_enabled: row.get(8)?,
+        model: row.get(9)?,
     })
 }
 
@@ -227,12 +254,13 @@ pub fn create_bot(input: BotInput, state: State<'_, DatabaseState>) -> Result<Bo
         memory: limited(&input.memory, 6_000),
         memory_enabled: input.memory_enabled,
         workspace_enabled: input.workspace_enabled,
+        model: limited(&input.model, 300),
         created_at: now_ms(),
     };
     let connection = state.0.lock().map_err(|_| "Could not lock the database")?;
     connection
         .execute(
-            &format!("INSERT INTO bots ({BOT_COLUMNS}) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)"),
+            &format!("INSERT INTO bots ({BOT_COLUMNS}) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)"),
             params![
                 bot.id,
                 bot.name,
@@ -242,7 +270,8 @@ pub fn create_bot(input: BotInput, state: State<'_, DatabaseState>) -> Result<Bo
                 bot.memory,
                 bot.memory_enabled,
                 bot.created_at,
-                bot.workspace_enabled
+                bot.workspace_enabled,
+                bot.model
             ],
         )
         .map_err(|error| error.to_string())?;
@@ -258,15 +287,16 @@ pub fn update_bot(
     {
         let connection = state.0.lock().map_err(|_| "Could not lock the database")?;
         // Aeris keeps its name and takes its instructions from the persona
-        // setting, so only its memory can be edited here.
+        // setting, so only its memory and model can be edited here.
         if bot_id == AERIS_BOT_ID {
             connection
                 .execute(
-                    "UPDATE bots SET memory = ?1, memory_enabled = ?2, workspace_enabled = ?3 WHERE id = ?4",
+                    "UPDATE bots SET memory = ?1, memory_enabled = ?2, workspace_enabled = ?3, model = ?4 WHERE id = ?5",
                     params![
                         limited(&input.memory, 6_000),
                         input.memory_enabled,
                         input.workspace_enabled,
+                        limited(&input.model, 300),
                         bot_id
                     ],
                 )
@@ -278,7 +308,7 @@ pub fn update_bot(
             }
             connection
                 .execute(
-                    "UPDATE bots SET name = ?1, title = ?2, description = ?3, instructions = ?4, memory = ?5, memory_enabled = ?6, workspace_enabled = ?7 WHERE id = ?8",
+                    "UPDATE bots SET name = ?1, title = ?2, description = ?3, instructions = ?4, memory = ?5, memory_enabled = ?6, workspace_enabled = ?7, model = ?8 WHERE id = ?9",
                     params![
                         name,
                         limited(&input.title, 60),
@@ -287,6 +317,7 @@ pub fn update_bot(
                         limited(&input.memory, 6_000),
                         input.memory_enabled,
                         input.workspace_enabled,
+                        limited(&input.model, 300),
                         bot_id
                     ],
                 )

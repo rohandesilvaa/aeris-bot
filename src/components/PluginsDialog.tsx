@@ -122,7 +122,7 @@ export default function PluginsDialog({ onClose }: { onClose: () => void }) {
           <div className="form">
             <label className="wide">Client ID<input autoFocus value={setup.clientId} placeholder="….apps.googleusercontent.com" onChange={(e) => setSetup({ ...setup, clientId: e.target.value })} /></label>
             <label className="wide">Client secret<input type="password" value={setup.clientSecret} placeholder={google?.hasSecret ? "Saved. Leave empty to keep it." : ""} onChange={(e) => setSetup({ ...setup, clientSecret: e.target.value })} /></label>
-            <p className="note wide">Teammates can then read your mail, calendar and Drive files (Docs, Sheets, Slides). Every email they send, every event they add and every file they create waits for your approval; they cannot change or delete existing files. The sign-in is stored in the app's database on this Mac, not encrypted, and what a teammate reads is sent to Anthropic as part of the conversation.</p>
+            <p className="note wide">Teammates can then read your mail, calendar and Drive files (Docs, Sheets, Slides). Every email they send, every event they add and every file they create waits for your approval; they cannot change or delete existing files. The sign-in is stored in the app's database on this Mac, not encrypted, and what a teammate reads is sent to the provider of its model as part of the conversation.</p>
           </div>
           {waiting("google")}
           {error && <div className="error-banner">{error}</div>}
@@ -184,7 +184,7 @@ export default function PluginsDialog({ onClose }: { onClose: () => void }) {
                 <option value="off">Keep it switched off</option>
               </select>
             </label>
-            <p className="note wide">Keys you enter are stored in the app's database on this Mac, not encrypted. What a plugin returns is sent to Anthropic as part of the conversation.</p>
+            <p className="note wide">Keys you enter are stored in the app's database on this Mac, not encrypted. What a plugin returns is sent to the provider of the teammate's model as part of the conversation.</p>
           </div>
           {error && <div className="error-banner">{error}</div>}
           <footer className="dialog-actions">

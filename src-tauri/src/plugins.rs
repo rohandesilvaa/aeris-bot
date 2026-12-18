@@ -6,11 +6,12 @@
 use crate::{
     claude_code, connectors,
     database::{now_ms, DatabaseState},
-    settings,
+    mcp, settings,
 };
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
+use std::path::Path;
 use tauri::{AppHandle, Manager, State};
 use uuid::Uuid;
 
@@ -228,7 +229,7 @@ pub struct PluginCheck {
     pub tools: Vec<String>,
 }
 
-/// Starts Claude Code with only this plugin to see whether it connects and
+/// Connects to only this plugin to see whether it answers and
 /// which tools it offers. No message is sent to the model.
 #[tauri::command]
 pub async fn test_plugin(plugin_id: String, app: AppHandle) -> Result<PluginCheck, String> {
@@ -244,8 +245,17 @@ pub async fn test_plugin(plugin_id: String, app: AppHandle) -> Result<PluginChec
         .app_data_dir()
         .map(|path| path.join("claude-workspace"))
         .map_err(|error| error.to_string())?;
-    let (status, tools) =
-        claude_code::probe_server(&saved.claude_binary_path, &neutral_dir, &plugin.name, definition).await?;
+    check(&saved.claude_binary_path, &neutral_dir, &plugin.name, definition).await
+}
+
+/// Connects to a tool server through Claude Code, or straight from the app
+/// on a Mac without it.
+pub async fn check(binary_path: &str, neutral_dir: &Path, name: &str, definition: Value) -> Result<PluginCheck, String> {
+    if claude_code::resolve_binary(binary_path).is_err() {
+        let tools = mcp::probe(name, &definition, neutral_dir).await?;
+        return Ok(PluginCheck { status: "connected".into(), tools });
+    }
+    let (status, tools) = claude_code::probe_server(binary_path, neutral_dir, name, definition).await?;
     Ok(PluginCheck { status, tools })
 }
 

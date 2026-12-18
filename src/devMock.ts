@@ -25,8 +25,8 @@ async function streamWords(text: string, send: (chunk: string) => void, delay: n
 export function installDevMock() {
   const now = Date.now();
   const bots = [
-    { id: "aeris", name: "Aeris", title: "Chief of staff", description: "Keeps the big picture and helps with anything.", instructions: "", memory: "- Rohan teaches Grade 10 ICT in Sinhala medium\n- Prefers short bullet-point answers", memoryEnabled: true, workspaceEnabled: true, createdAt: 0 },
-    { id: "bot-guru", name: "Guru", title: "Lesson planner", description: "Plans Grade 10 ICT lessons and notes for Sinhala-medium classes.", instructions: "Write lesson notes as short bullet points.", memory: "", memoryEnabled: true, workspaceEnabled: true, createdAt: 1 },
+    { id: "aeris", name: "Aeris", title: "Chief of staff", description: "Keeps the big picture and helps with anything.", instructions: "", memory: "- Rohan teaches Grade 10 ICT in Sinhala medium\n- Prefers short bullet-point answers", memoryEnabled: true, workspaceEnabled: true, model: "", createdAt: 0 },
+    { id: "bot-guru", name: "Guru", title: "Lesson planner", description: "Plans Grade 10 ICT lessons and notes for Sinhala-medium classes.", instructions: "Write lesson notes as short bullet points.", memory: "", memoryEnabled: true, workspaceEnabled: true, model: "p:prov-1:llama3.3", createdAt: 1 },
   ];
   const chats = [
     { id: "chat-1", title: "How Tauri talks to Rust", createdAt: now, updatedAt: now, promptTokens: 1840, completionTokens: 320, botId: "aeris", members: [] as string[] },
@@ -46,6 +46,19 @@ export function installDevMock() {
   const plugins: Array<Record<string, any>> = [
     { id: "plugin-1", name: "notes", kind: "command", target: "npx -y notes-server ~/Notes", secrets: "", access: "ask", createdAt: now },
   ];
+  const providers: Array<Record<string, any>> = [
+    { id: "prov-1", name: "Ollama", kind: "compatible", baseUrl: "http://localhost:11434/v1", models: ["llama3.3", "qwen3"], hasKey: false },
+  ];
+  const core: Record<string, any> = { mode: "", url: "", network: false, canRunHere: true, networkUrl: "", member: "", role: "", version: "0.1.0", lastSync: 0, lastError: "" };
+  const members: Array<Record<string, any>> = [{ id: "admin", name: "Admin", role: "admin", created_at: now, active: true }];
+  let plan = { state: "free", customer: "", seats: 1, used: 1, expires: 0, fixed: false };
+  let memories: Array<Record<string, any>> = [{ id: "tm-1", content: "Term tests are in the second week of March.", author: "Nimal", bot: "Guru", updated_at: now }];
+  const coreEvents = [
+    { number: 4, at: now, member: "Admin", source: "app", action: "reply.finished", detail: "Claude Code: 2100 tokens read, 180 written", bot: "Aeris" },
+    { number: 3, at: now - 60_000, member: "Admin", source: "app", action: "approval.declined", detail: "Run a command: rm -r drafts", bot: "Aeris" },
+    { number: 2, at: now - 90_000, member: "Nimal", source: "app", action: "tool.used", detail: "Read notes/networks.md", bot: "Guru" },
+    { number: 1, at: now - 99_000, member: "Admin", source: "server", action: "member.added", detail: "Nimal (member)", bot: "" },
+  ];
   const google = { connected: false, email: "", clientId: "", hasSecret: false };
   const microsoft = { connected: false, email: "", clientId: "" };
   const connectors: Array<Record<string, any>> = [
@@ -64,7 +77,7 @@ export function installDevMock() {
       case "create_group": { const chat = { ...chats[1], id: `group-${Math.random()}`, title: args.title, botId: "group", members: args.members as string[] }; chats.unshift(chat); return { ...chat }; }
       case "list_bots": return bots.map((bot) => ({ ...bot }));
       case "create_bot": { const bot = { ...args.input, id: `bot-${Math.random()}`, createdAt: Date.now() }; bots.push(bot); return { ...bot }; }
-      case "update_bot": { const bot = bots.find((item) => item.id === args.botId)!; Object.assign(bot, args.botId === "aeris" ? { memory: args.input.memory, memoryEnabled: args.input.memoryEnabled } : args.input); return { ...bot }; }
+      case "update_bot": { const bot = bots.find((item) => item.id === args.botId)!; Object.assign(bot, args.botId === "aeris" ? { memory: args.input.memory, memoryEnabled: args.input.memoryEnabled, model: args.input.model } : args.input); return { ...bot }; }
       case "delete_bot": { bots.splice(bots.findIndex((item) => item.id === args.botId), 1); return null; }
       case "get_chat_messages": return args.chatId === "chat-1" ? messages : [];
       case "get_agent_steps": return args.chatId === "chat-1"
@@ -86,6 +99,30 @@ export function installDevMock() {
       case "delete_routine": routines.splice(routines.findIndex((item) => item.id === args.routineId), 1); return null;
       case "run_routine_now": { const routine = routines.find((item) => item.id === args.routineId); if (routine) { routine.lastStatus = "Done"; routine.lastRun = Date.now(); routine.chatId = "chat-2"; } return null; }
       case "sync_settings": return null;
+      case "list_providers": return providers.map((provider) => ({ ...provider }));
+      case "find_models": await wait(900); if (!args.input.baseUrl.startsWith("http")) throw "Enter a full address, such as https://example.com."; return ["model-large", "model-medium", "model-small", "vendor/model-with-a-rather-long-name-for-a-narrow-list:free"];
+      case "save_provider": { const { key, ...rest } = args.input; const provider = { ...rest, id: rest.id ?? `prov-${Math.random()}`, hasKey: Boolean(key) }; const at = providers.findIndex((item) => item.id === provider.id); if (at >= 0) providers[at] = provider; else providers.push(provider); return { ...provider }; }
+      case "delete_provider": providers.splice(providers.findIndex((item) => item.id === args.providerId), 1); bots.forEach((bot) => { if (bot.model.startsWith(`p:${args.providerId}:`)) bot.model = ""; }); return null;
+      case "core_status": return { ...core };
+      case "core_connect": await wait(900); if (args.token === "wrong") throw "Aeris Core did not accept the access token."; return { ...Object.assign(core, { mode: "server", url: args.url, network: false, member: "Nimal", role: "member", lastSync: Date.now() }) };
+      case "core_run_here": await wait(700); return { ...Object.assign(core, { mode: "here", url: "", network: args.network, networkUrl: args.network ? "http://rohans-mac.local:4700" : "", member: "Admin", role: "admin", lastSync: Date.now() }) };
+      case "core_disconnect": return { ...Object.assign(core, { mode: "", url: "" }) };
+      case "core_own_token": return "aeris_example_token_for_the_preview_only_0000000000000000";
+      case "core_sync_now": await wait(700); core.lastSync = Date.now(); return { ...core };
+      case "core_request": {
+        const request = args.request as Record<string, any>;
+        await wait(150);
+        if (request.type === "license") return { ...plan, used: members.filter((member) => member.active).length };
+        if (request.type === "setLicense") { if (!String(request.key).startsWith("AERIS1.")) throw "That is not a valid Aeris Core licence key."; plan = { ...plan, state: "active", customer: "Sunrise College", seats: 5, expires: Date.now() / 1000 + 31_536_000 }; return { ...plan }; }
+        if (request.type === "members") return members.map((member) => ({ ...member }));
+        if (request.type === "addMember") { members.push({ id: `m-${members.length + 1}`, name: request.name, role: request.role, created_at: Date.now(), active: true }); return { token: "aeris_example_token_for_the_preview_only_0000000000000000" }; }
+        if (request.type === "removeMember") { members.find((member) => member.id === request.id)!.active = false; return {}; }
+        if (request.type === "renewToken") return { token: "aeris_example_token_for_the_preview_only_0000000000000000" };
+        if (request.type === "memories") return memories.filter((memory) => memory.content.toLowerCase().includes(String(request.query).toLowerCase()));
+        if (request.type === "saveMemory") { const known = memories.find((memory) => memory.id === request.id); if (known) known.content = request.content; else memories.unshift({ id: `tm-${Math.random()}`, content: request.content, author: "Admin", bot: "", updated_at: Date.now() }); return {}; }
+        if (request.type === "deleteMemory") { memories = memories.filter((memory) => memory.id !== request.id); return {}; }
+        return coreEvents;
+      }
       case "default_user_name": return "Rohan";
       case "google_status": return { ...google };
       case "open_google_setup": return null;

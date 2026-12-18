@@ -13,6 +13,8 @@ export type Bot = {
   memoryEnabled: boolean;
   /** May work with files and commands in the workspace folder. */
   workspaceEnabled: boolean;
+  /** The model it thinks with. Empty for the app's default. */
+  model: string;
   createdAt: number;
 };
 export type BotDraft = Omit<Bot, "id" | "createdAt"> & { id: string | null };
@@ -31,7 +33,40 @@ export type ChatSummary = {
 };
 
 export type Status = "online" | "offline" | "starting";
+/** `model` is the app's default: one of Claude Code's, or a provider's as
+ * `p:<provider>:<model>`. */
 export type ClaudeConfig = { binaryPath: string; model: string };
+
+/** A service with models, added next to Claude Code. */
+export type Provider = {
+  id: string;
+  name: string;
+  kind: "anthropic" | "openai" | "compatible";
+  baseUrl: string;
+  models: string[];
+  hasKey: boolean;
+};
+export type ProviderDraft = Omit<Provider, "id" | "hasKey"> & { id?: string; key: string };
+
+/** The connection to Aeris Core, if there is one. */
+export type CoreStatus = {
+  mode: "" | "here" | "server";
+  url: string;
+  network: boolean;
+  /** The Core program is on this Mac, so the app can start it. */
+  canRunHere: boolean;
+  networkUrl: string;
+  member: string;
+  role: "admin" | "member" | "";
+  version: string;
+  lastSync: number;
+  lastError: string;
+};
+export type CoreMember = { id: string; name: string; role: "admin" | "member"; created_at: number; active: boolean };
+/** What Aeris Core may be used for. `expires` is in seconds. */
+export type CorePlan = { state: "free" | "active" | "grace" | "ended"; customer: string; seats: number; used: number; expires: number; fixed: boolean };
+export type TeamMemory = { id: string; content: string; author: string; bot: string; updated_at: number };
+export type CoreEvent = { number: number; at: number; member: string; source: "app" | "server"; action: string; detail: string; bot: string };
 export type ClaudeCodeInfo = { installed: boolean; loggedIn: boolean; path?: string; message: string };
 
 /** A voice installed in macOS, as listed by the `say` command. */

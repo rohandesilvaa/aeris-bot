@@ -8,6 +8,7 @@ import {
   BookOpen,
   CalendarClock,
   Check,
+  Database,
   FolderOpen,
   Hash,
   History,
@@ -29,16 +30,19 @@ import Avatar from "./components/Avatar";
 import BotEditor from "./components/BotEditor";
 import HoloFace, { FaceState } from "./components/HoloFace";
 import Logo from "./components/Logo";
+import CoreDialog from "./components/CoreDialog";
 import PluginsDialog from "./components/PluginsDialog";
+import ProviderDialog from "./components/ProviderDialog";
 import RoutinesDialog from "./components/RoutinesDialog";
 import SkillsDialog from "./components/SkillsDialog";
-import SettingsDrawer, { CLAUDE_MODELS } from "./components/SettingsDrawer";
+import SettingsDrawer from "./components/SettingsDrawer";
 import TeamWork from "./components/TeamWork";
 import { AGENTS, AgentStep, ReplyState, StoredAgentStep, agentName, groupActions, groupHandoffs, groupSteps, teamActivity } from "./agents";
 import { blobToBase64, pickVoice, speechChunks } from "./lib/speech";
+import { modelLabel, modelOf, usesClaudeCode } from "./models";
 import { AERIS_BOT, AERIS_ID, EMPTY_DRAFT, botTone, clockTime, memoryLines, relativeTime } from "./team";
 import type {
-  Approval, Bot, BotDraft, Handoff, SkillDraft, ChatSummary, ClaudeCodeInfo, ClaudeConfig, Message, Status, StreamEvent, SystemVoice, ViewMode, VoiceConfig, VoiceState,
+  Approval, Bot, BotDraft, Handoff, SkillDraft, ChatSummary, ClaudeCodeInfo, ClaudeConfig, Message, Provider, Status, StreamEvent, SystemVoice, ViewMode, VoiceConfig, VoiceState,
 } from "./types";
 
 const STARTERS = [
@@ -125,6 +129,7 @@ export default function App() {
   const [draftingSkill, setDraftingSkill] = useState(false);
   const [routinesOpen, setRoutinesOpen] = useState(false);
   const [pluginsOpen, setPluginsOpen] = useState(false);
+  const [coreOpen, setCoreOpen] = useState(false);
   // Threads a routine wrote to while they were not on screen.
   const [unread, setUnread] = useState<string[]>([]);
   const activeChatRef = useRef<string | null>(null);
@@ -134,6 +139,9 @@ export default function App() {
   // Claude Code
   const [status, setStatus] = useState<Status>("starting");
   const [claude, setClaude] = useState<ClaudeConfig>(() => stored("aeris.claude", DEFAULT_CLAUDE));
+  const [providers, setProviders] = useState<Provider[]>([]);
+  /** The provider being changed; `provider` is null while adding one. */
+  const [providerOpen, setProviderOpen] = useState<{ provider: Provider | null } | null>(null);
   const [claudeInfo, setClaudeInfo] = useState<ClaudeCodeInfo | null>(null);
   const [instructions, setInstructions] = useState(() => localStorage.getItem("aeris.instructions") ?? "");
   const [defaultInstructions, setDefaultInstructions] = useState("");
@@ -171,7 +179,7 @@ export default function App() {
   const recordingTimeoutRef = useRef<number | null>(null);
   const bootstrappedRef = useRef(false);
   const chatLoadRef = useRef(0);
-  const statusRef = useRef<Status>("starting");
+  const readyRef = useRef(false);
   const speechRunRef = useRef(0);
 
   const activeBot = bots.find((bot) => bot.id === activeBotId) ?? AERIS_BOT;
@@ -185,21 +193,24 @@ export default function App() {
   const tone = botTone(activeBot.id);
   const lastReply = [...messages].reverse().find((message) => message.role === "assistant");
   const replyStreaming = generating && Boolean(lastReply?.content);
-  const faceState: FaceState = status === "offline" ? "offline"
+  // The model that answers here. Only Claude Code has to be signed in first.
+  const answering = modelOf(group ? lead : activeBot, claude.model);
+  const usesClaude = usesClaudeCode(answering);
+  const offline = usesClaude && status === "offline";
+  const faceState: FaceState = offline ? "offline"
     : voiceState === "listening" ? "listening"
     : voiceState === "speaking" || replyStreaming ? "speaking"
     : generating || voiceState === "transcribing" || voiceState === "thinking" ? "thinking"
     : "idle";
   const activity = generating ? teamActivity(liveRunId ? agentRuns[liveRunId] : undefined, replyState, activeBot.name) : null;
   const asking = generating ? Object.values(handoffs).flat().find((handoff) => handoff.status === "working") : undefined;
-  const presence = status === "offline" ? "Offline"
-    : status === "starting" ? "Connecting"
+  const presence = offline ? "Offline"
+    : usesClaude && status === "starting" ? "Connecting"
     : approvals.length > 0 ? "Needs your approval"
     : asking ? `Asking ${bots.find((bot) => bot.id === asking.botId)?.name ?? "a teammate"}`
     : activity ?? (faceState === "listening" ? "Listening" : faceState === "speaking" ? "Replying" : faceState === "thinking" ? "Thinking" : "Ready");
-  const modelName = CLAUDE_MODELS.find((model) => model.value === claude.model)?.label ?? claude.model;
   const remembered = memoryLines(activeBot.memory);
-  const ready = status === "online";
+  const ready = !usesClaude || status === "online";
 
   // ---- Persistence of small preferences ----
   useEffect(() => { localStorage.setItem("aeris.claude", JSON.stringify(claude)); }, [claude]);
@@ -213,7 +224,7 @@ export default function App() {
     localStorage.setItem("aeris.speech-voice", speechVoice);
     localStorage.setItem("aeris.read-aloud", readAloud ? "on" : "off");
   }, [speechVoice, readAloud]);
-  useEffect(() => { statusRef.current = status; }, [status]);
+  useEffect(() => { readyRef.current = ready; }, [ready]);
   useEffect(() => { activeChatRef.current = activeChatId; }, [activeChatId]);
 
   // The backend keeps its own copy of these settings: it reads your name for
@@ -242,6 +253,27 @@ export default function App() {
     return () => { void stop.then((unlisten) => unlisten()); };
   }, []);
 
+  // Another device changed something: show it, unless a reply is being written.
+  useEffect(() => {
+    const stop = listen("core-synced", async () => {
+      try {
+        const [freshBots, freshChats] = await Promise.all([invoke<Bot[]>("list_bots"), invoke<ChatSummary[]>("list_chats")]);
+        setBots(freshBots);
+        setChats(freshChats);
+        const open = activeChatRef.current;
+        if (!open || generationRef.current) return;
+        const still = freshChats.find((chat) => chat.id === open);
+        if (still) {
+          const fresh = await invoke<Message[]>("get_chat_messages", { chatId: open });
+          if (activeChatRef.current === open && !generationRef.current) setMessages(fresh);
+        } else {
+          await selectBot(AERIS_ID, freshChats);
+        }
+      } catch { /* the next sync will catch up */ }
+    }).catch(() => () => {});
+    return () => { void stop.then((unlisten) => unlisten()); };
+  }, []);
+
   // Resolve the workspace folder (and create it) whenever the setting changes.
   useEffect(() => {
     localStorage.setItem("aeris.workspace", workspaceDir);
@@ -257,6 +289,7 @@ export default function App() {
     bootstrappedRef.current = true;
     void bootstrap();
     void invoke<string>("default_user_name").then(setDefaultUserName).catch(() => {});
+    void refreshProviders();
   }, []);
 
   // Voices come from macOS itself, so ones downloaded in System Settings are
@@ -275,9 +308,9 @@ export default function App() {
 
   useEffect(() => {
     if (autoScrollRef.current) bottomRef.current?.scrollIntoView({ behavior: generating ? "auto" : "smooth" });
-  }, [messages, generating, agentRuns]);
+  }, [messages, generating, agentRuns, approvals, actions, handoffs]);
 
-  // Claude Code is the only model; keep an eye on whether it is signed in.
+  // Keep an eye on whether Claude Code is signed in.
   useEffect(() => {
     let active = true;
     const check = async () => {
@@ -329,6 +362,15 @@ export default function App() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function refreshProviders() {
+    try {
+      const fresh = await invoke<Provider[]>("list_providers");
+      setProviders(fresh);
+      // A default model that is gone falls back to Claude Code's.
+      setClaude((current) => usesClaudeCode(current.model) || fresh.some((provider) => current.model.startsWith(`p:${provider.id}:`)) ? current : { ...current, model: "" });
+    } catch { /* the list on screen stays as it is */ }
   }
 
   async function refreshBots() {
@@ -774,7 +816,7 @@ export default function App() {
         mimeType,
         config: voiceConfig,
       });
-      if (statusRef.current !== "online") throw new Error("Claude Code went offline before the message could be sent.");
+      if (!readyRef.current) throw new Error("Claude Code went offline before the message could be sent.");
       setVoiceTranscript(transcript);
       setVoiceState("thinking");
       await sendMessage(undefined, transcript);
@@ -856,11 +898,12 @@ export default function App() {
           <button onClick={() => setSkillsOpen({ draft: null })}><BookOpen size={15} /> Skills</button>
           <button onClick={() => setRoutinesOpen(true)}><CalendarClock size={15} /> Routines</button>
           <button onClick={() => setPluginsOpen(true)}><Plug size={15} /> Plugins</button>
+          <button onClick={() => setCoreOpen(true)}><Database size={15} /> Core</button>
         </div>
         <div className="sidebar-foot">
-          <button className={`claude-state ${status}`} onClick={() => setSettingsOpen(true)}>
+          <button className={`claude-state ${usesClaudeCode(claude.model) ? status : "online"}`} onClick={() => setSettingsOpen(true)}>
             <i />
-            {status === "online" ? "Claude Code ready" : status === "starting" ? "Checking Claude Code" : claudeInfo?.installed ? "Claude Code signed out" : "Claude Code not found"}
+            {!usesClaudeCode(claude.model) ? <span>{modelLabel(claude.model, providers)}</span> : status === "online" ? "Claude Code ready" : status === "starting" ? "Checking Claude Code" : claudeInfo?.installed ? "Claude Code signed out" : "Claude Code not found"}
           </button>
           <button className="icon-button" aria-label="Settings" onClick={() => setSettingsOpen(true)}><Settings2 size={17} /></button>
         </div>
@@ -921,11 +964,11 @@ export default function App() {
           </div>
         </header>
 
-        {status === "offline" && (
+        {offline && (
           <div className="offline-banner">
             <p>{claudeInfo?.installed
               ? <>Claude Code is signed out. Open Terminal, run <code>claude auth login</code>, then check again.</>
-              : claudeInfo?.message ?? "Claude Code was not found on this Mac."}</p>
+              : claudeInfo?.message ?? "Claude Code was not found on this Mac."} You can also choose another model in Settings.</p>
             <button className="primary compact" onClick={() => void checkClaude()}>Check again</button>
           </div>
         )}
@@ -1090,7 +1133,7 @@ export default function App() {
           <section>
             <h3>This thread</h3>
             <dl>
-              <div><dt>Model</dt><dd>{claude.model ? `Claude ${modelName}` : "Claude"}</dd></div>
+              <div><dt>Model</dt><dd>{modelLabel(answering, providers)}</dd></div>
               <div><dt>Tokens</dt><dd>{(usage.prompt + usage.completion).toLocaleString()}</dd></div>
               <div><dt>Speed</dt><dd>{tokensPerSecond ? `${tokensPerSecond.toFixed(1)} tokens/s` : "No reply yet"}</dd></div>
             </dl>
@@ -1099,11 +1142,12 @@ export default function App() {
         </aside>
       )}
 
-      {botDraft && <BotEditor draft={botDraft} error={botError} onChange={setBotDraft} onSave={() => void saveBot()} onDelete={(botId) => void deleteBot(botId)} onClose={() => setBotDraft(null)} />}
+      {botDraft && <BotEditor draft={botDraft} error={botError} providers={providers} defaultModel={claude.model} onChange={setBotDraft} onSave={() => void saveBot()} onDelete={(botId) => void deleteBot(botId)} onClose={() => setBotDraft(null)} />}
 
       {settingsOpen && (
         <SettingsDrawer
           claude={claude} claudeInfo={claudeInfo} onClaudeChange={setClaude} onCheckClaude={() => void checkClaude()}
+          providers={providers} onEditProvider={(provider) => setProviderOpen({ provider })}
           instructions={instructions} defaultInstructions={defaultInstructions} onInstructionsChange={setInstructions}
           voices={voices} speechVoice={speechVoice} onSpeechVoiceChange={setSpeechVoice}
           readAloud={readAloud} onReadAloudChange={setReadAloud}
@@ -1116,6 +1160,11 @@ export default function App() {
         />
       )}
 
+      {providerOpen && (
+        <ProviderDialog provider={providerOpen.provider} onClose={() => setProviderOpen(null)}
+          onSaved={() => { setProviderOpen(null); void refreshProviders(); void refreshBots(); }} />
+      )}
+      {coreOpen && <CoreDialog onClose={() => setCoreOpen(false)} />}
       {skillsOpen && <SkillsDialog initial={skillsOpen.draft} onClose={() => setSkillsOpen(null)} />}
       {pluginsOpen && <PluginsDialog onClose={() => setPluginsOpen(false)} />}
       {routinesOpen && <RoutinesDialog bots={bots} defaultBotId={activeBot.id} onOpenThread={(chatId) => void openRoutineThread(chatId)} onClose={() => setRoutinesOpen(false)} />}

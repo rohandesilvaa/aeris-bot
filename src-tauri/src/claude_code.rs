@@ -27,7 +27,7 @@ const WORKSPACE_AUTO_ALLOWED: &str = "Read,Glob,Grep,WebSearch,WebFetch";
 /// without asking. Every command must go through the user.
 const ASK_FOR_EVERY_COMMAND: &str = r#"{"permissions":{"ask":["Bash"]}}"#;
 const NEEDS_APPROVAL: [&str; 3] = ["Bash", "Write", "Edit"];
-const DECLINED: &str = "The user declined this action. Do not try another way to do it; ask what they would like instead.";
+pub(crate) const DECLINED: &str = "The user declined this action. Do not try another way to do it; ask what they would like instead.";
 
 /// Something a teammate did with a tool, in words for the thread.
 pub struct ToolUse {
@@ -227,7 +227,7 @@ fn base_command(binary: &Path) -> Command {
 
 /// An app opened from the Finder gets a bare `PATH`, without the folders
 /// where tools such as `npx` live. Plugins started by Claude Code need them.
-fn search_path() -> String {
+pub(crate) fn search_path() -> String {
     let mut folders: Vec<PathBuf> = env::var_os("PATH")
         .map(|path| env::split_paths(&path).collect())
         .unwrap_or_default();
@@ -591,7 +591,7 @@ pub async fn probe_server(
     }
 }
 
-async fn until_cancelled(is_cancelled: &(dyn Fn() -> bool + Sync)) {
+pub(crate) async fn until_cancelled(is_cancelled: &(dyn Fn() -> bool + Sync)) {
     while !is_cancelled() {
         tokio::time::sleep(Duration::from_millis(150)).await;
     }

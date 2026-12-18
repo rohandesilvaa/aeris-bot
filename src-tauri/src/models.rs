@@ -28,6 +28,8 @@ pub struct Bot {
     pub memory_enabled: bool,
     /// May read and write files and run commands in the workspace folder.
     pub workspace_enabled: bool,
+    /// The model it thinks with. Empty for the app's default.
+    pub model: String,
     pub created_at: i64,
 }
 
@@ -47,6 +49,8 @@ pub struct BotInput {
     pub memory_enabled: bool,
     #[serde(default = "enabled")]
     pub workspace_enabled: bool,
+    #[serde(default)]
+    pub model: String,
 }
 
 fn enabled() -> bool {
@@ -79,6 +83,7 @@ pub struct ChatRequest {
     pub persona_prompt: String,
     #[serde(default)]
     pub claude_binary_path: String,
+    /// The app's default model: a Claude Code model or a provider's.
     #[serde(default)]
     pub claude_model: String,
     /// Consult the specialist agents before replying.

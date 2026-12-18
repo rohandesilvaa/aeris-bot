@@ -3,6 +3,7 @@
 
 use crate::{
     claude_code::{self, ClaudeRequest, HostTool, WorkspaceHooks},
+    llm::{self, Endpoint, Job},
     models::Message,
     plugins::PluginSet,
 };
@@ -50,10 +51,17 @@ pub const CRITIC: AgentSpec = AgentSpec {
     web: false,
 };
 
-/// Where model calls run: the Claude Code CLI on this Mac.
+/// What a teammate thinks with.
+pub enum Engine {
+    /// The Claude Code CLI on this Mac.
+    ClaudeCode { binary_path: String, model: String },
+    /// A model at a provider the user added.
+    Api(Endpoint),
+}
+
+/// Where model calls run.
 pub struct Backend {
-    pub binary_path: String,
-    pub model: String,
+    pub engine: Engine,
     /// An empty folder for runs that must not see any files.
     pub neutral_dir: PathBuf,
 }
@@ -80,6 +88,31 @@ type ChunkSink<'a> = &'a (dyn Fn(String) + Sync);
 type CancelCheck<'a> = &'a (dyn Fn() -> bool + Sync);
 
 impl Backend {
+    /// Whether the model can search the web, not only read a page it knows.
+    pub fn can_search(&self) -> bool {
+        match &self.engine {
+            Engine::ClaudeCode { .. } => true,
+            Engine::Api(endpoint) => endpoint.can_search(),
+        }
+    }
+
+    /// The provider and model, when it is not Claude Code.
+    pub fn outside(&self) -> Option<(&str, &str)> {
+        match &self.engine {
+            Engine::ClaudeCode { .. } => None,
+            Engine::Api(endpoint) => Some((&endpoint.provider, &endpoint.model)),
+        }
+    }
+
+    /// The model in words, for the audit log.
+    pub fn label(&self) -> String {
+        match &self.engine {
+            Engine::ClaudeCode { model, .. } if model.is_empty() => "Claude Code".into(),
+            Engine::ClaudeCode { model, .. } => format!("Claude Code ({model})"),
+            Engine::Api(endpoint) => format!("{} ({})", endpoint.provider, endpoint.model),
+        }
+    }
+
     /// A model call with no access to the Mac. `web` allows web search.
     pub async fn complete(
         &self,
@@ -121,25 +154,33 @@ impl Backend {
         on_chunk: ChunkSink<'_>,
         is_cancelled: CancelCheck<'_>,
     ) -> Result<Completion, String> {
-        let outcome = claude_code::run(
-            ClaudeRequest {
-                binary_path: &self.binary_path,
-                model: &self.model,
-                system_prompt: system,
-                prompt: claude_code::build_prompt(turns),
-                // With workspace access the run starts in that folder;
-                // otherwise in an empty one.
-                cwd: workspace.and_then(|workspace| workspace.dir).unwrap_or(neutral_dir),
-                tools,
-                workspace: workspace.map(|workspace| workspace.hooks),
-                in_workspace: workspace.is_some_and(|workspace| workspace.dir.is_some()),
-                plugins: workspace.and_then(|workspace| workspace.plugins),
-                host_tools,
-            },
-            on_chunk,
-            is_cancelled,
-        )
-        .await?;
+        // With workspace access the run starts in that folder; otherwise in
+        // an empty one.
+        let cwd = workspace.and_then(|workspace| workspace.dir).unwrap_or(neutral_dir);
+        let hooks = workspace.map(|workspace| workspace.hooks);
+        let in_workspace = workspace.is_some_and(|workspace| workspace.dir.is_some());
+        let plugins = workspace.and_then(|workspace| workspace.plugins);
+        let outcome = match &self.engine {
+            Engine::ClaudeCode { binary_path, model } => {
+                let request = ClaudeRequest {
+                    binary_path,
+                    model,
+                    system_prompt: system,
+                    prompt: claude_code::build_prompt(turns),
+                    cwd,
+                    tools,
+                    workspace: hooks,
+                    in_workspace,
+                    plugins,
+                    host_tools,
+                };
+                claude_code::run(request, on_chunk, is_cancelled).await?
+            }
+            Engine::Api(endpoint) => {
+                let job = Job { system, turns, web: !tools.is_empty(), cwd, workspace: hooks, in_workspace, plugins, host_tools };
+                llm::run(endpoint, job, on_chunk, is_cancelled).await?
+            }
+        };
         Ok(Completion {
             content: outcome.content,
             prompt_tokens: outcome.prompt_tokens,
@@ -258,7 +299,7 @@ pub async fn run_team(
         run_agent(
             backend,
             spec,
-            agent_system_prompt(spec, 160, spec.web),
+            agent_system_prompt(spec, 160, spec.web && backend.can_search()),
             history,
             emit,
             is_cancelled,

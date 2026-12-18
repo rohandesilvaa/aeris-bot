@@ -9,6 +9,7 @@ use tauri::State;
 #[serde(rename_all = "camelCase", default)]
 pub struct AppSettings {
     pub claude_binary_path: String,
+    /// The default model: a Claude Code model or a provider's.
     pub claude_model: String,
     /// Aeris's instructions.
     pub persona_prompt: String,

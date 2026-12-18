@@ -91,7 +91,7 @@ h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; }
 .add-mate:hover { color: var(--ice); }
 .add-mate:hover span { border-color: var(--ice); }
 .unread { flex: none; align-self: center; width: 8px; height: 8px; border-radius: 50%; background: var(--ice); box-shadow: 0 0 8px var(--ice); }
-.sidebar-tools { flex: none; padding: 8px 10px; display: flex; gap: 6px; border-top: 1px solid var(--line); }
+.sidebar-tools { flex: none; padding: 8px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; border-top: 1px solid var(--line); }
 .sidebar-tools { font-size: 12.5px; }
 .sidebar-tools button { flex: 1; height: 34px; padding: 0; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--soft); border-radius: 9px; font-size: 12.5px; font-weight: 500; }
 .sidebar-tools button:hover { color: var(--text); background: var(--raised); }
@@ -288,6 +288,36 @@ button.team-row-head:disabled { opacity: 1; }
 .members strong, .member-option strong { color: var(--text); font-size: 13.5px; font-weight: 600; }
 .members small, .member-option small { color: var(--mute); font-size: 12.5px; }
 
+/* ---- Models and Aeris Core ---- */
+.claude-state span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile dd { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+.preset-grid { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.preset-grid button { padding: 11px 13px; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line-strong); border-radius: 10px; text-align: left; }
+.preset-grid button:hover { border-color: var(--ice); background: var(--ice-wash); }
+.preset-grid strong { font-size: 13.5px; font-weight: 600; }
+.preset-grid small { color: var(--mute); font-size: 12.5px; line-height: 1.4; }
+.model-picker { border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; }
+.model-picker > div { padding: 8px; display: flex; gap: 8px; }
+.model-picker > div input { margin: 0; }
+.model-picker ul { max-height: 210px; overflow-y: auto; margin: 0; padding: 4px 12px 10px; list-style: none; border-top: 1px solid var(--line); }
+.model-picker li { padding: 4px 0; overflow-wrap: anywhere; }
+.model-picker .quiet { color: var(--mute); font-size: 12.5px; }
+.form .library { margin: 0; }
+.form .library li:first-child { border-top: 0; }
+.spin { animation: spin 0.9s linear infinite; }
+.core-tabs { margin: 0 0 14px; width: fit-content; }
+.core-connect { margin-top: 8px; }
+.core-text { overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; }
+.core-search { margin-top: 12px; display: flex; gap: 8px; align-items: center; }
+.core-search input, .core-search select { height: 32px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--ink); color: var(--text); font-size: 13px; }
+.core-search input { flex: 1; min-width: 0; }
+.core-plan { margin-top: 12px; padding: 11px 13px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--soft); font-size: 13px; }
+.core-plan.grace, .core-plan.ended { color: var(--amber); }
+.core-token { margin-top: 12px; padding: 12px 13px; display: grid; gap: 8px; justify-items: start; border: 1px solid var(--ice); border-radius: 10px; background: var(--ice-wash); font-size: 13px; }
+.core-token code, .library code { overflow-wrap: anywhere; font: 12px var(--mono); user-select: all; }
+.dialog.editor > .connection { margin-bottom: 4px; }
+.dialog.editor > .library + .note { margin-top: 10px; }
+
 /* ---- Dialogs ---- */
 .library { margin: 12px 0 0; padding: 0; list-style: none; }
 .library li { padding: 10px 0; display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); }
@@ -368,7 +398,7 @@ button.link { padding: 0; color: var(--ice); border: 0; background: none; font: 
 @media (max-width: 700px) {
   .app, .app.with-profile { grid-template-columns: 64px minmax(0, 1fr); }
   .brand span, .mate-text, .mate-main time, .mate-edit, .claude-state, .hint, .team-heading { display: none !important; }
-  .sidebar-tools { flex-direction: column; }
+  .sidebar-tools { grid-template-columns: 1fr; }
   .sidebar-tools button { font-size: 0; gap: 0; }
   .brand, .mate-main { justify-content: center; padding-inline: 0; }
   .add-mate { justify-content: center; padding-inline: 0; font-size: 0; gap: 0; }
