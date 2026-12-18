@@ -1,114 +1,147 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="Aeris Bot architecture" font-family="'Avenir Next', Avenir, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Aeris Bot architecture" font-family="'Avenir Next', Avenir, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>Aeris Bot architecture</title>
 <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#86dcff"/></linearGradient></defs>
-<rect width="1200" height="660" rx="16" fill="#0B0F17"/>
-<rect x="0.5" y="0.5" width="1199" height="659" rx="16" fill="none" stroke="#2A3647"/>
-<text x="40.0" y="48.0" font-size="20" fill="#E9EEF6" font-weight="700" text-anchor="start">Architecture</text>
-<text x="40.0" y="72.0" font-size="14" fill="#AEB9C8" font-weight="400" text-anchor="start">A React interface and a Rust core in one Tauri app. Every teammate thinks with Claude through the Claude Code CLI.</text>
-<rect x="28" y="96" width="790" height="516" rx="16" fill="none" stroke="#2A3647" stroke-dasharray="5 6"/>
-<rect x="44" y="87" width="112" height="18" rx="9" fill="#0B0F17"/>
-<text x="54.0" y="100.0" font-size="12" fill="#7D8A9E" font-weight="600" text-anchor="start">On your Mac</text>
-<rect x="52" y="120" width="230" height="228" rx="12" fill="#111722" stroke="#2A3647"/>
-<rect x="66" y="120" width="56" height="3" rx="1.5" fill="#8EDEFF"/>
-<text x="68.0" y="150.0" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Interface</text>
-<text x="68.0" y="172.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">React + TypeScript</text>
-<text x="68.0" y="191.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Teammates, threads, groups</text>
-<text x="68.0" y="210.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Specialists card</text>
-<text x="68.0" y="229.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Approval cards</text>
-<text x="68.0" y="248.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Voice mode + hologram face</text>
-<text x="68.0" y="267.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Skills, routines, plugins</text>
-<path d="M286 200 L356 200" stroke="#8EDEFF" stroke-width="1.8"/>
-<path d="M348.8 203.5 L356 200 L348.8 196.5" fill="none" stroke="#8EDEFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M293.2 196.5 L286 200 L293.2 203.5" fill="none" stroke="#8EDEFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="321.0" y="186.0" font-size="11.5" fill="#7D8A9E" font-weight="400" text-anchor="middle" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">invoke</text>
-<text x="321.0" y="222.0" font-size="11.5" fill="#7D8A9E" font-weight="400" text-anchor="middle" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">channels</text>
-<rect x="360" y="120" width="438" height="330" rx="14" fill="#111722" stroke="#2A3647"/>
-<rect x="374" y="120" width="56" height="3" rx="1.5" fill="#FFC076"/>
-<text x="376.0" y="150.0" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Rust core (Tauri 2)</text>
-<text x="782.0" y="150.0" font-size="12" fill="#7D8A9E" font-weight="400" text-anchor="end" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">51 commands</text>
-<rect x="376" y="168" width="198" height="44" rx="9" fill="#182132" stroke="#1C2533"/>
-<text x="388.0" y="187.0" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">inference</text>
-<text x="388.0" y="203.0" font-size="11.5" fill="#7D8A9E" font-weight="400" text-anchor="start">prompts, replies</text>
-<rect x="587" y="168" width="198" height="44" rx="9" fill="#182132" stroke="#1C2533"/>
-<text x="599.0" y="187.0" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">agents</text>
-<text x="599.0" y="203.0" font-size="11.5" fill="#7D8A9E" font-weight="400" text-anchor="start">4 specialists</text>
-<rect x="376" y="222" width="198" height="44" rx="9" fill="#182132" stroke="#1C2533"/>
-<text x="388.0" y="241.0" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">memory</text>
-<text x="388.0" y="257.0" font-size="11.5" fill="#7D8A9E" font-weight="400" text-anchor="start">lasting facts</text>
-<rect x="587" y="222" width="198" height="44" rx="9" fill="#182132" stroke="#1C2533"/>
-<text x="599.0" y="241.0" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">skills</text>
-<text x="599.0" y="257.0" font-size="11.5" fill="#7D8A9E" font-weight="400" text-anchor="start">saved procedures</text>
-<rect x="376" y="276" width="198" height="44" rx="9" fill="#182132" stroke="#1C2533"/>
-<text x="388.0" y="295.0" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">routines</text>
-<text x="388.0" y="311.0" font-size="11.5" fill="#7D8A9E" font-weight="400" text-anchor="start">scheduler</text>
-<rect x="587" y="276" width="198" height="44" rx="9" fill="#182132" stroke="#1C2533"/>
-<text x="599.0" y="295.0" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">plugins</text>
-<text x="599.0" y="311.0" font-size="11.5" fill="#7D8A9E" font-weight="400" text-anchor="start">MCP access rules</text>
-<rect x="376" y="330" width="198" height="44" rx="9" fill="#182132" stroke="#1C2533"/>
-<text x="388.0" y="349.0" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">google · microsoft</text>
-<text x="388.0" y="365.0" font-size="11.5" fill="#7D8A9E" font-weight="400" text-anchor="start">mail, calendar, files</text>
-<rect x="587" y="330" width="198" height="44" rx="9" fill="#182132" stroke="#1C2533"/>
-<text x="599.0" y="349.0" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">connectors</text>
-<text x="599.0" y="365.0" font-size="11.5" fill="#7D8A9E" font-weight="400" text-anchor="start">GitHub, Canva, Vercel</text>
-<rect x="376" y="384" width="198" height="44" rx="9" fill="#182132" stroke="#1C2533"/>
-<text x="388.0" y="403.0" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">voice · speech</text>
-<text x="388.0" y="419.0" font-size="11.5" fill="#7D8A9E" font-weight="400" text-anchor="start">whisper, macOS voices</text>
-<rect x="587" y="384" width="198" height="44" rx="9" fill="#182132" stroke="#1C2533"/>
-<text x="599.0" y="403.0" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">database</text>
-<text x="599.0" y="419.0" font-size="11.5" fill="#7D8A9E" font-weight="400" text-anchor="start">SQLite schema</text>
-<rect x="52" y="372" width="230" height="104" rx="12" fill="#111722" stroke="#2A3647"/>
-<rect x="66" y="372" width="56" height="3" rx="1.5" fill="#7FE3B4"/>
-<text x="68.0" y="402.0" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">SQLite</text>
-<text x="68.0" y="424.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">teammates, threads, memory,</text>
-<text x="68.0" y="443.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">skills, routines, sign-ins</text>
-<path d="M286 424 L356 424" stroke="#7D8A9E" stroke-width="1.8"/>
-<path d="M348.8 427.5 L356 424 L348.8 420.5" fill="none" stroke="#7D8A9E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="52" y="496" width="230" height="96" rx="12" fill="#111722" stroke="#2A3647"/>
-<rect x="66" y="496" width="56" height="3" rx="1.5" fill="#7FE3B4"/>
-<text x="68.0" y="526.0" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">whisper-server</text>
-<text x="68.0" y="548.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Speech-to-text on this Mac</text>
-<text x="68.0" y="567.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">+ macOS voices for replies</text>
-<rect x="360" y="470" width="196" height="122" rx="12" fill="#111722" stroke="#2A3647"/>
-<rect x="374" y="470" width="56" height="3" rx="1.5" fill="#7FE3B4"/>
-<text x="376.0" y="500.0" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Workspace folder</text>
-<text x="376.0" y="522.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">~/Aeris Bot Workspace</text>
-<text x="376.0" y="541.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">file writes and commands</text>
-<text x="376.0" y="560.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">need your OK</text>
-<rect x="588" y="470" width="210" height="122" rx="12" fill="#111722" stroke="#2A3647"/>
-<rect x="602" y="470" width="56" height="3" rx="1.5" fill="#FFC076"/>
-<text x="604.0" y="500.0" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Claude Code CLI</text>
-<text x="604.0" y="522.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">claude -p</text>
-<text x="604.0" y="541.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">stream-json in / out</text>
-<text x="604.0" y="560.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">restricted mode</text>
-<path d="M693 452 L693 468" stroke="#FFC076" stroke-width="1.8"/>
-<path d="M689.5 460.8 L693 468 L696.5 460.8" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M558 531 L586 531" stroke="#7D8A9E" stroke-width="1.8"/>
-<path d="M578.8 534.5 L586 531 L578.8 527.5" fill="none" stroke="#7D8A9E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M565.2 527.5 L558 531 L565.2 534.5" fill="none" stroke="#7D8A9E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="862" y="120" width="300" height="128" rx="12" fill="#111722" stroke="#2A3647"/>
-<rect x="876" y="120" width="56" height="3" rx="1.5" fill="#8EDEFF"/>
-<text x="878.0" y="150.0" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Anthropic Claude</text>
-<text x="878.0" y="172.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Model chosen in Settings</text>
-<text x="878.0" y="191.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Memory updates use Haiku</text>
-<text x="878.0" y="210.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Messages leave the Mac only</text>
-<text x="878.0" y="229.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">to generate replies</text>
-<path d="M802 530 L860 200" stroke="#FFC076" stroke-width="1.8"/>
-<path d="M862.2 207.7 L860 200 L855.3 206.5" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="862" y="272" width="300" height="186" rx="12" fill="#111722" stroke="#2A3647"/>
-<rect x="876" y="272" width="56" height="3" rx="1.5" fill="#FFC076"/>
-<text x="878.0" y="302.0" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Tool servers (MCP)</text>
-<text x="878.0" y="324.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Google: Gmail, Calendar, Drive</text>
-<text x="878.0" y="343.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Microsoft: Outlook, OneDrive</text>
-<text x="878.0" y="362.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">GitHub, Canva, Vercel, S&amp;P</text>
-<text x="878.0" y="381.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Your own plugins</text>
-<text x="878.0" y="400.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">off · ask every time · allowed</text>
-<path d="M802 560 L860 400" stroke="#FFC076" stroke-width="1.8"/>
-<path d="M860.8 408.0 L860 400 L854.3 405.6" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="830.0" y="640.0" font-size="11.5" fill="#7D8A9E" font-weight="400" text-anchor="middle" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">--mcp-config  --strict-mcp-config  --permission-prompt-tool stdio</text>
-<rect x="862" y="482" width="300" height="110" rx="12" fill="#111722" stroke="#2A3647"/>
-<rect x="876" y="482" width="56" height="3" rx="1.5" fill="#7FE3B4"/>
-<text x="878.0" y="512.0" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Approvals</text>
-<text x="878.0" y="534.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Every email, event, file write</text>
-<text x="878.0" y="553.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">and shell command waits for</text>
-<text x="878.0" y="572.0" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">your Allow in the thread</text>
+<rect x="0.5" y="0.5" width="1199" height="799" rx="16" fill="#0B0F17" stroke="#2A3647"/>
+<text x="40" y="48" font-size="20" fill="#E9EEF6" font-weight="700" text-anchor="start">Architecture</text>
+<text x="40" y="73" font-size="14" fill="#AEB9C8" font-weight="400" text-anchor="start">One Tauri app on your Mac. Each teammate thinks with Claude Code or any other model, with the same tools and approvals.</text>
+<rect x="28" y="108" width="800" height="664" rx="16" fill="none" stroke="#2A3647" stroke-dasharray="5 6"/>
+<rect x="44" y="98" width="97" height="20" fill="#0B0F17"/>
+<text x="54" y="112.5" font-size="12.5" fill="#8592A6" font-weight="600" text-anchor="start">On your Mac</text>
+<rect x="52" y="134" width="226" height="178" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="68" y="134" width="48" height="3" rx="1.5" fill="#8EDEFF"/>
+<text x="68" y="164" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Interface</text>
+<text x="68" y="186" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">React + TypeScript</text>
+<text x="68" y="205" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Teammates, threads, groups</text>
+<text x="68" y="224" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Specialists and approvals</text>
+<text x="68" y="243" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Models and Aeris Core</text>
+<text x="68" y="262" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Skills, routines, plugins</text>
+<text x="68" y="281" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Voice + hologram face</text>
+<path d="M282 222 L350 222" fill="none" stroke="#8EDEFF" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M342.8 218.5 L350 222 L342.8 225.5" fill="none" stroke="#8EDEFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M289.2 225.5 L282 222 L289.2 218.5" fill="none" stroke="#8EDEFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="316" y="210" font-size="11.5" fill="#8592A6" font-weight="400" text-anchor="middle" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">invoke</text>
+<text x="316" y="242" font-size="11.5" fill="#8592A6" font-weight="400" text-anchor="middle" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">channels</text>
+<rect x="354" y="134" width="450" height="354" rx="14" fill="#111722" stroke="#2A3647"/><rect x="370" y="134" width="48" height="3" rx="1.5" fill="#FFC076"/>
+<text x="370" y="164" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Rust core (Tauri 2)</text>
+<text x="788" y="164" font-size="12" fill="#8592A6" font-weight="400" text-anchor="end" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">61 commands</text>
+<rect x="370" y="180" width="205" height="42" rx="9" fill="#182132"/>
+<text x="382" y="198" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">inference</text>
+<text x="382" y="213.5" font-size="11.5" fill="#8592A6" font-weight="400" text-anchor="start">prompts and replies</text>
+<rect x="583" y="180" width="205" height="42" rx="9" fill="#182132"/>
+<text x="595" y="198" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">agents</text>
+<text x="595" y="213.5" font-size="11.5" fill="#8592A6" font-weight="400" text-anchor="start">4 specialists</text>
+<rect x="370" y="230" width="205" height="42" rx="9" fill="#182132"/>
+<text x="382" y="248" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">providers</text>
+<text x="382" y="263.5" font-size="11.5" fill="#8592A6" font-weight="400" text-anchor="start">models, per teammate</text>
+<rect x="583" y="230" width="205" height="42" rx="9" fill="#182132"/>
+<text x="595" y="248" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">memory · skills</text>
+<text x="595" y="263.5" font-size="11.5" fill="#8592A6" font-weight="400" text-anchor="start">facts and procedures</text>
+<rect x="370" y="280" width="205" height="42" rx="9" fill="#182132"/>
+<text x="382" y="298" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">routines</text>
+<text x="382" y="313.5" font-size="11.5" fill="#8592A6" font-weight="400" text-anchor="start">scheduler</text>
+<rect x="583" y="280" width="205" height="42" rx="9" fill="#182132"/>
+<text x="595" y="298" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">plugins · connectors</text>
+<text x="595" y="313.5" font-size="11.5" fill="#8592A6" font-weight="400" text-anchor="start">MCP access rules</text>
+<rect x="370" y="330" width="205" height="42" rx="9" fill="#182132"/>
+<text x="382" y="348" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">google · microsoft</text>
+<text x="382" y="363.5" font-size="11.5" fill="#8592A6" font-weight="400" text-anchor="start">mail, calendar, files</text>
+<rect x="583" y="330" width="205" height="42" rx="9" fill="#182132"/>
+<text x="595" y="348" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">core_link</text>
+<text x="595" y="363.5" font-size="11.5" fill="#8592A6" font-weight="400" text-anchor="start">sync, team memory, audit</text>
+<rect x="370" y="380" width="205" height="42" rx="9" fill="#182132"/>
+<text x="382" y="398" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">files · web</text>
+<text x="382" y="413.5" font-size="11.5" fill="#8592A6" font-weight="400" text-anchor="start">workspace and pages</text>
+<rect x="583" y="380" width="205" height="42" rx="9" fill="#182132"/>
+<text x="595" y="398" font-size="12.5" fill="#E9EEF6" font-weight="600" text-anchor="start" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">voice · speech</text>
+<text x="595" y="413.5" font-size="11.5" fill="#8592A6" font-weight="400" text-anchor="start">whisper, macOS voices</text>
+<text x="579" y="456" font-size="12.5" fill="#FFC076" font-weight="600" text-anchor="middle">Every email, event, file write and shell command</text>
+<text x="579" y="473" font-size="12.5" fill="#FFC076" font-weight="600" text-anchor="middle">waits for your Allow in the thread</text>
+<rect x="52" y="336" width="226" height="94" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="68" y="336" width="48" height="3" rx="1.5" fill="#7FE3B4"/>
+<text x="68" y="366" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">SQLite</text>
+<text x="68" y="388" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">teammates, threads, memory,</text>
+<text x="68" y="407" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">skills, routines, sign-ins</text>
+<path d="M350 383 L282 383" fill="none" stroke="#8592A6" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M289.2 386.5 L282 383 L289.2 379.5" fill="none" stroke="#8592A6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M342.8 379.5 L350 383 L342.8 386.5" fill="none" stroke="#8592A6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="52" y="454" width="226" height="74" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="68" y="454" width="48" height="3" rx="1.5" fill="#7FE3B4"/>
+<text x="68" y="484" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Keychain</text>
+<text x="68" y="506" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">model keys, Core token</text>
+<rect x="52" y="552" width="226" height="74" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="68" y="552" width="48" height="3" rx="1.5" fill="#7FE3B4"/>
+<text x="68" y="582" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Workspace folder</text>
+<text x="68" y="604" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">one shared folder, nothing else</text>
+<rect x="52" y="650" width="226" height="94" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="68" y="650" width="48" height="3" rx="1.5" fill="#7FE3B4"/>
+<text x="68" y="680" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">whisper-server</text>
+<text x="68" y="702" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">speech to text on this Mac,</text>
+<text x="68" y="721" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">macOS voices read replies</text>
+<path d="M378 492 L378 697 L282 697" fill="none" stroke="#8592A6" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M289.2 700.5 L282 697 L289.2 693.5" fill="none" stroke="#8592A6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M378 500 L378 501 L282 501" fill="none" stroke="#8592A6" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M289.2 504.5 L282 501 L289.2 497.5" fill="none" stroke="#8592A6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M378 589 L282 589" fill="none" stroke="#8592A6" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M289.2 592.5 L282 589 L289.2 585.5" fill="none" stroke="#8592A6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="404" y="520" width="190" height="122" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="420" y="520" width="48" height="3" rx="1.5" fill="#FFC076"/>
+<text x="420" y="550" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Model engine</text>
+<text x="420" y="572" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">the same tool loop</text>
+<text x="420" y="591" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">for every other model</text>
+<text x="420" y="610" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">llm.rs, mcp.rs</text>
+<rect x="614" y="520" width="190" height="122" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="630" y="520" width="48" height="3" rx="1.5" fill="#FFC076"/>
+<text x="630" y="550" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Claude Code CLI</text>
+<text x="630" y="572" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">claude -p, stream-json</text>
+<text x="630" y="591" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">restricted mode</text>
+<text x="630" y="610" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">your own sign-in</text>
+<path d="M499 492 L499 516" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M502.5 508.8 L499 516 L495.5 508.8" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M709 492 L709 516" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M712.5 508.8 L709 516 L705.5 508.8" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="404" y="668" width="190" height="88" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="420" y="668" width="48" height="3" rx="1.5" fill="#8EDEFF"/>
+<text x="420" y="698" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Local models</text>
+<text x="420" y="720" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Ollama, LM Studio:</text>
+<text x="420" y="739" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">messages stay here</text>
+<path d="M499 646 L499 664" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M502.5 656.8 L499 664 L495.5 656.8" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="872" y="134" width="300" height="96" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="888" y="134" width="48" height="3" rx="1.5" fill="#8EDEFF"/>
+<text x="888" y="164" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Anthropic Claude</text>
+<text x="888" y="186" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">through Claude Code, or the</text>
+<text x="888" y="205" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Claude API with your own key</text>
+<rect x="872" y="250" width="300" height="116" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="888" y="250" width="48" height="3" rx="1.5" fill="#8EDEFF"/>
+<text x="888" y="280" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Other model providers</text>
+<text x="888" y="302" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">OpenAI, Gemini, OpenRouter, Groq,</text>
+<text x="888" y="321" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">DeepSeek, Mistral, or any service</text>
+<text x="888" y="340" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">with OpenAI's chat format</text>
+<rect x="872" y="386" width="300" height="135" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="888" y="386" width="48" height="3" rx="1.5" fill="#FFC076"/>
+<text x="888" y="416" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Tool servers</text>
+<text x="888" y="438" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Gmail, Calendar, Drive</text>
+<text x="888" y="457" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">Outlook, OneDrive</text>
+<text x="888" y="476" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">GitHub, Canva, Vercel, S&amp;P Global</text>
+<text x="888" y="495" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">your own MCP plugins</text>
+<rect x="872" y="541" width="300" height="135" rx="12" fill="#111722" stroke="#2A3647" stroke-dasharray="5 5"/>
+<rect x="888" y="541" width="48" height="3" rx="1.5" fill="#7FE3B4"/>
+<text x="888" y="571" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Aeris Core (optional)</text>
+<text x="888" y="593" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">a separate program you host</text>
+<text x="888" y="612" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">devices in step, team memory,</text>
+<text x="888" y="631" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">members and an audit log</text>
+<text x="888" y="650" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">free for one person</text>
+<path d="M598 600 L604 600 L604 656 L848 656 L848 308 L868 308" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M860.8 304.5 L868 308 L860.8 311.5" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M808 581 L836 581 L836 182 L868 182" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M860.8 178.5 L868 182 L860.8 185.5" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M808 436 L868 436" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M860.8 432.5 L868 436 L860.8 439.5" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M815.2 439.5 L808 436 L815.2 432.5" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M808 470 L822 470 L822 608 L868 608" fill="none" stroke="#7FE3B4" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<path d="M860.8 604.5 L868 608 L860.8 611.5" fill="none" stroke="#7FE3B4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M815.2 473.5 L808 470 L815.2 466.5" fill="none" stroke="#7FE3B4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="872" y="706" font-size="12" fill="#8592A6" font-weight="400" text-anchor="start">off · ask every time · allowed, for each tool server</text>
+<text x="872" y="726" font-size="12" fill="#8592A6" font-weight="400" text-anchor="start">Messages leave the Mac only to reach the model</text>
+<text x="872" y="744" font-size="12" fill="#8592A6" font-weight="400" text-anchor="start">you chose, and Aeris Core if you connect one.</text>
 </svg>

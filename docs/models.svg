@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="1200" height="430" role="img" aria-label="One tool loop for every model" font-family="'Avenir Next', Avenir, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>One tool loop for every model</title>
+<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#86dcff"/></linearGradient></defs>
+<rect x="0.5" y="0.5" width="1199" height="429" rx="16" fill="#0B0F17" stroke="#2A3647"/>
+<text x="40" y="48" font-size="20" fill="#E9EEF6" font-weight="700" text-anchor="start">Any model, the same teammate</text>
+<text x="40" y="73" font-size="14" fill="#AEB9C8" font-weight="400" text-anchor="start">Change the model and nothing else changes: instructions, memory, tools and approvals stay with the teammate.</text>
+<rect x="40" y="130" width="210" height="130" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="56" y="130" width="48" height="3" rx="1.5" fill="#8EDEFF"/>
+<text x="56" y="160" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Teammate</text>
+<text x="56" y="182" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">its own instructions</text>
+<text x="56" y="201" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">its own memory</text>
+<text x="56" y="220" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">its own model, or</text>
+<text x="56" y="239" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">the app's default</text>
+<path d="M254 195 L306 195" fill="none" stroke="#8EDEFF" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M298.8 191.5 L306 195 L298.8 198.5" fill="none" stroke="#8EDEFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="310" y="118" width="400" height="276" rx="16" fill="none" stroke="#2A3647" stroke-dasharray="5 6"/>
+<rect x="326" y="108" width="132" height="20" fill="#0B0F17"/>
+<text x="336" y="122.5" font-size="12.5" fill="#AEB9C8" font-weight="600" text-anchor="start">Any one of these</text>
+<rect x="330" y="136" width="360" height="42" rx="9" fill="#182132"/><circle cx="350" cy="157" r="5" fill="#FFC076"/>
+<text x="366" y="162" font-size="14" fill="#E9EEF6" font-weight="600" text-anchor="start">Claude Code</text>
+<text x="674" y="162" font-size="12.5" fill="#8592A6" font-weight="400" text-anchor="end">your own Claude sign-in</text>
+<rect x="330" y="186" width="360" height="42" rx="9" fill="#182132"/><circle cx="350" cy="207" r="5" fill="#FFC076"/>
+<text x="366" y="212" font-size="14" fill="#E9EEF6" font-weight="600" text-anchor="start">Claude API</text>
+<text x="674" y="212" font-size="12.5" fill="#8592A6" font-weight="400" text-anchor="end">with a key</text>
+<rect x="330" y="236" width="360" height="42" rx="9" fill="#182132"/><circle cx="350" cy="257" r="5" fill="#8EDEFF"/>
+<text x="366" y="262" font-size="14" fill="#E9EEF6" font-weight="600" text-anchor="start">OpenAI</text>
+<text x="674" y="262" font-size="12.5" fill="#8592A6" font-weight="400" text-anchor="end">Responses API</text>
+<rect x="330" y="286" width="360" height="42" rx="9" fill="#182132"/><circle cx="350" cy="307" r="5" fill="#8EDEFF"/>
+<text x="366" y="312" font-size="14" fill="#E9EEF6" font-weight="600" text-anchor="start">Compatible</text>
+<text x="674" y="312" font-size="12.5" fill="#8592A6" font-weight="400" text-anchor="end">Gemini, OpenRouter, Groq …</text>
+<rect x="330" y="336" width="360" height="42" rx="9" fill="#182132"/><circle cx="350" cy="357" r="5" fill="#7FE3B4"/>
+<text x="366" y="362" font-size="14" fill="#E9EEF6" font-weight="600" text-anchor="start">On this Mac</text>
+<text x="674" y="362" font-size="12.5" fill="#8592A6" font-weight="400" text-anchor="end">Ollama, LM Studio</text>
+<path d="M714 176 L766 176" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M758.8 172.5 L766 176 L758.8 179.5" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="740" y="164" font-size="11.5" fill="#8592A6" font-weight="400" text-anchor="middle" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace">asks</text>
+<rect x="770" y="130" width="180" height="92" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="786" y="130" width="48" height="3" rx="1.5" fill="#FFC076"/>
+<text x="786" y="160" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Tool call</text>
+<text x="786" y="182" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">files, commands, web,</text>
+<text x="786" y="201" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">mail, plugins, skills</text>
+<path d="M954 176 L986 176" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M978.8 172.5 L986 176 L978.8 179.5" fill="none" stroke="#FFC076" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="990" y="130" width="170" height="92" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="1006" y="130" width="48" height="3" rx="1.5" fill="#8EDEFF"/>
+<text x="1006" y="160" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Your Allow</text>
+<text x="1006" y="182" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">for anything that</text>
+<text x="1006" y="201" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">writes, sends or runs</text>
+<path d="M1075 226 L1075 298" fill="none" stroke="#7FE3B4" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M1078.5 290.8 L1075 298 L1071.5 290.8" fill="none" stroke="#7FE3B4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="990" y="302" width="170" height="92" rx="12" fill="#111722" stroke="#2A3647"/>
+<rect x="1006" y="302" width="48" height="3" rx="1.5" fill="#7FE3B4"/>
+<text x="1006" y="332" font-size="15" fill="#E9EEF6" font-weight="600" text-anchor="start">Done</text>
+<text x="1006" y="354" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">shown in the thread,</text>
+<text x="1006" y="373" font-size="12.5" fill="#AEB9C8" font-weight="400" text-anchor="start">line by line</text>
+<path d="M986 348 L718 348" fill="none" stroke="#7FE3B4" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M725.2 351.5 L718 348 L725.2 344.5" fill="none" stroke="#7FE3B4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="852" y="336" font-size="12" fill="#8592A6" font-weight="400" text-anchor="middle">the result goes back to the model</text>
+<text x="852" y="372" font-size="12" fill="#8592A6" font-weight="400" text-anchor="middle">again, until the reply is finished</text>
+<text x="145" y="292" font-size="12.5" fill="#8592A6" font-weight="400" text-anchor="middle">Keys stay in the</text>
+<text x="145" y="310" font-size="12.5" fill="#8592A6" font-weight="400" text-anchor="middle">Mac's Keychain</text>
+</svg>
